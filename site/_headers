@@ -1,0 +1,7 @@
+/data/spec-graph.json
+  Cache-Control: no-cache, must-revalidate
+  Content-Type: application/json; charset=utf-8
+
+/data/config-example.json
+  Cache-Control: no-cache, must-revalidate
+  Content-Type: application/json; charset=utf-8

@@ -1,0 +1,1362 @@
+{
+  "schema": "axiloom-config-example/v1",
+  "generated_at": "2026-11-27T00:41:37Z",
+  "project_id": "proj_ynkqnj2zyzkh5xgblhrryxpoku",
+  "as_of_seq": 70,
+  "stats": {
+    "dimensions": 3,
+    "schemas": 3,
+    "rules": 15,
+    "reactions": 1,
+    "hooks": 1
+  },
+  "config": {
+    "dimensions": [
+      {
+        "name": "knowledge",
+        "schema_id": "curator-knowledge-v1",
+        "schema_version": 4
+      },
+      {
+        "name": "release",
+        "schema_id": "curator-release-v1",
+        "schema_version": 1
+      },
+      {
+        "name": "taskboard",
+        "schema_id": "curator-taskboard-v1",
+        "schema_version": 2
+      }
+    ],
+    "hooks": [
+      {
+        "mode": "one_shot",
+        "plugin_id": "stream:cto-notify",
+        "predicate_dsl": "inSet(taskboard.state, [\"accepted\", \"done\"])",
+        "scope_id": "dim_hkffkdzonnpdx45jmv5p5y7wbq",
+        "scope_kind": "dimension",
+        "target": {
+          "action": "notify_cto"
+        },
+        "trigger_kind": "enters"
+      }
+    ],
+    "project_guide": {
+      "conventions": [
+        "Use readable keys (SPEC-..., ADR-..., EPIC-..., STORY-..., TASK-..., BUG-..., CHG-...) everywhere instead of raw entity IDs.",
+        "Prefer ergonomic macros (`start`, `ship`, `batch`, `move --auto-step`, `comment`, `propose`, `reanchor`) or native DSL (`q '...'`, `m '...'`).",
+        "RFC 2119 \u0026 RFC 8174 Normative Standard: Every SPEC MUST use uppercase normative keywords (MUST, MUST NOT, REQUIRED, SHALL, SHOULD, MAY) and avoid ambiguous prose.",
+        "6-Section Deterministic Structure: Structure every SPEC into: (1) Abstract, Scope \u0026 Non-Goals, (2) Terminology \u0026 Numbered Rule Inventory (\u003cPREFIX\u003e-\u003cDOMAIN\u003e-NNN, tagged state: decided | open; implementations MUST fail closed on open constructs), (3) State Machine, Three-Valued Verdict Semantics (Admit | Refuse | Close) \u0026 Data Model, (4) Wire / CLI / Config / Registry Contract (closed schemas, zero silent repair, deterministic refusal codes), (5) Honest Threat Model, Security \u0026 Access Control Invariants, (6) Conformance Matrix, Vector Suites \u0026 Mutation/Race Gates.",
+        "4-Tier Empirical Maturity Ladder: Track every SPEC maturity via props.maturity in: prose (normative text \u0026 schemas linted) -\u003e vectors (positive/negative vectors \u0026 100% refusal-code coverage matrix) -\u003e dual-impl (cross-verified across independent stacks/components) -\u003e live-verified (end-to-end verified against live daemon/chain/runtime with -race).",
+        "SSOT Separation: Prose defines normative invariants; registries/schemas define closed identifiers, wire grammars, and deterministic refusal ordering; test vectors and -race suites verify conformance. An implementation is never the normative oracle."
+      ],
+      "lifecycle": "Two-Speed Workflow: (1) Fast-track (fixes, small chores, tweaks): 1 command `axiloom start \"...\" --type changeset` or `--type bug` -\u003e `axiloom ship \u003cKEY\u003e --commit \u003csha\u003e`; (2) Architectural / Feature milestone: knowledge (propose \u0026 accept SPEC/ADR supported by axiom) -\u003e taskboard (`axiloom start \"...\" --type story --pin SPEC-XX`, sub-tasks optional) -\u003e release deliverable/train -\u003e `axiloom validate --strict` (0 errors, 0 warnings).",
+      "overview": "Curator ecosystem workspace (curator, curator-runtimes, curator-agent-launcher, agentic-profiles): epistemic knowledge SPECs/ADRs govern multi-repo taskboard execution and release trains.",
+      "project_id": "",
+      "rules": [
+        "Always run `axiloom guide --with-status` before mutating an unfamiliar area.",
+        "Every non-trivial feature, CIP, or architectural change starts as an accepted knowledge SPEC/ADR grounded on an axiom; small fixes/chores may use the fast-track changeset/bug flow.",
+        "Tag multi-repo items with prop.repo (default: curator; e.g. curator-runtimes, curator-agent-launcher, agentic-profiles).",
+        "Never close a story or epic while child tasks are unfinished, and never ship a release_train while gates are unverified.",
+        "Before reanchoring, moving, or deleting an active node, transition it to a transform_safe state (e.g. paused) first.",
+        "Run `axiloom validate --strict` before finishing work."
+      ],
+      "updated_seq": 0
+    },
+    "schemas": [
+      {
+        "agent_guide": {
+          "anti_patterns": [
+            "Do not create floating specs with --root; validation_rules enforce axiom-only roots.",
+            "Do not bypass design-coherence conflicts; resolve them via conflicts.resolve first."
+          ],
+          "purpose": "Authoritative epistemic DAG of root AXIOMs, RFC-2119 SPECs (with numbered \u003cPREFIX\u003e-\u003cDOMAIN\u003e-NNN rules and prose-\u003evectors-\u003edual-impl-\u003elive-verified maturity), and ADRs.",
+          "rules": [
+            "Only axiom nodes may be epistemic roots; every spec and adr must declare incoming support from an accepted revision (typically RFC-0001).",
+            "Follow the 3-step proposal flow (proposals.create -\u003e support.impact_preview -\u003e proposals.accept) or `propose --auto-preview` when blast radius is 0.",
+            "Never leave stale premises downstream: after accepting a superseding revision, run `axiloom reanchor --all-stale`."
+          ],
+          "when_to_use": "Use before implementing any non-trivial feature, protocol change, or architectural decision.",
+          "workflows": [
+            {
+              "name": "Propose and accept a grounded SPEC",
+              "steps": [
+                "axiloom propose spec \"SPEC-NN: \u003cTitle\u003e\" --support \u003cRFC_REV_ID\u003e --auto-preview",
+                "axiloom validate --strict"
+              ],
+              "trigger": "Starting a new capability or protocol addition"
+            }
+          ]
+        },
+        "algebras": [
+          "A",
+          "B",
+          "C"
+        ],
+        "id": "curator-knowledge-v1",
+        "root_allowed_types": [
+          "axiom",
+          "rfc"
+        ],
+        "schema": "dimension-schema/v1",
+        "types": {
+          "adr": {
+            "description": "Architecture Decision Record capturing trade-offs and rejected alternatives.",
+            "initial": "draft",
+            "key_prefix": "ADR",
+            "obligation_dim": "taskboard",
+            "states": [
+              "draft",
+              "accepted",
+              "superseded"
+            ],
+            "terminal": [
+              "superseded"
+            ],
+            "transform_safe": [
+              "draft",
+              "accepted",
+              "superseded"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "draft"
+                ],
+                "to": "accepted"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "superseded"
+              }
+            ],
+            "usage_hint": "Ground on the relevant axiom or spec revision and document why an option was chosen."
+          },
+          "axiom": {
+            "contains": [
+              "spec",
+              "adr"
+            ],
+            "description": "Foundational RFC or invariant root allowed to exist without incoming epistemic support.",
+            "initial": "proposed",
+            "key_prefix": "AXIOM",
+            "states": [
+              "proposed",
+              "accepted",
+              "retired"
+            ],
+            "terminal": [
+              "retired"
+            ],
+            "transform_safe": [
+              "proposed",
+              "accepted",
+              "retired"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "proposed"
+                ],
+                "to": "accepted"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "retired"
+              }
+            ],
+            "usage_hint": "Rarely added; most new specs ground on the existing RFC-0001 axiom."
+          },
+          "conformance": {
+            "contains": [
+              "spec"
+            ],
+            "description": "Versioned technical specification defining SLAT requirements and contracts.",
+            "initial": "proposed",
+            "key_prefix": "CONF",
+            "obligation_dim": "taskboard",
+            "states": [
+              "proposed",
+              "accepted",
+              "deprecated"
+            ],
+            "terminal": [
+              "deprecated"
+            ],
+            "transform_safe": [
+              "proposed",
+              "accepted",
+              "deprecated"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "proposed"
+                ],
+                "to": "accepted"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "deprecated"
+              }
+            ],
+            "usage_hint": "Always ground with --support \u003caxiom_rev\u003e; pin its accepted revision from taskboard \u0026 diagnostics."
+          },
+          "profile": {
+            "contains": [
+              "spec"
+            ],
+            "description": "Versioned technical specification defining SLAT requirements and contracts.",
+            "initial": "proposed",
+            "key_prefix": "PROF",
+            "obligation_dim": "taskboard",
+            "states": [
+              "proposed",
+              "accepted",
+              "deprecated"
+            ],
+            "terminal": [
+              "deprecated"
+            ],
+            "transform_safe": [
+              "proposed",
+              "accepted",
+              "deprecated"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "proposed"
+                ],
+                "to": "accepted"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "deprecated"
+              }
+            ],
+            "usage_hint": "Always ground with --support \u003caxiom_rev\u003e; pin its accepted revision from taskboard \u0026 diagnostics."
+          },
+          "registry": {
+            "contains": [
+              "spec"
+            ],
+            "description": "Versioned technical specification defining SLAT requirements and contracts.",
+            "initial": "proposed",
+            "key_prefix": "REG",
+            "obligation_dim": "taskboard",
+            "states": [
+              "proposed",
+              "accepted",
+              "deprecated"
+            ],
+            "terminal": [
+              "deprecated"
+            ],
+            "transform_safe": [
+              "proposed",
+              "accepted",
+              "deprecated"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "proposed"
+                ],
+                "to": "accepted"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "deprecated"
+              }
+            ],
+            "usage_hint": "Always ground with --support \u003caxiom_rev\u003e; pin its accepted revision from taskboard \u0026 diagnostics."
+          },
+          "rfc": {
+            "contains": [
+              "spec"
+            ],
+            "description": "Versioned technical specification defining SLAT requirements and contracts.",
+            "initial": "proposed",
+            "key_prefix": "RFC",
+            "obligation_dim": "taskboard",
+            "states": [
+              "proposed",
+              "accepted",
+              "deprecated"
+            ],
+            "terminal": [
+              "deprecated"
+            ],
+            "transform_safe": [
+              "proposed",
+              "accepted",
+              "deprecated"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "proposed"
+                ],
+                "to": "accepted"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "deprecated"
+              }
+            ],
+            "usage_hint": "Always ground with --support \u003caxiom_rev\u003e; pin its accepted revision from taskboard \u0026 diagnostics."
+          },
+          "spec": {
+            "contains": [
+              "spec"
+            ],
+            "description": "Versioned technical specification defining SLAT requirements and contracts.",
+            "initial": "proposed",
+            "key_prefix": "SPEC",
+            "obligation_dim": "taskboard",
+            "states": [
+              "proposed",
+              "accepted",
+              "deprecated"
+            ],
+            "terminal": [
+              "deprecated"
+            ],
+            "transform_safe": [
+              "proposed",
+              "accepted",
+              "deprecated"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "proposed"
+                ],
+                "to": "accepted"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "deprecated"
+              }
+            ],
+            "usage_hint": "Always ground with --support \u003caxiom_rev\u003e; pin its accepted revision from taskboard \u0026 diagnostics."
+          }
+        },
+        "validation_rules": [
+          {
+            "applies_to_types": [
+              "spec",
+              "adr"
+            ],
+            "check": "min_incoming_supports",
+            "id": "knowledge.spec-must-have-support",
+            "message": "Derived spec/ADR must have \u003e=1 incoming SupportGroup premise (not a floating root)",
+            "min": 1,
+            "severity": "error",
+            "when_states": [
+              "accepted"
+            ]
+          },
+          {
+            "check": "require_key",
+            "id": "knowledge.require-readable-key",
+            "message": "Every active projection should have a readable key",
+            "severity": "warn"
+          }
+        ],
+        "version": 4
+      },
+      {
+        "agent_guide": {
+          "anti_patterns": [
+            "Do not mark a release_train canary or rolled_out while any release_gate is pending, scanning, or rejected."
+          ],
+          "purpose": "Release engineering and rollout governance (Algebras B + C): coordinates release trains, shipped deliverables, and mandatory verification gates.",
+          "rules": [
+            "Attach every deliverable and release_gate under its parent release_train.",
+            "Approve or waive every release_gate (race tests, conformance/CI gates, validate --strict) before marking the release_train canary/rolled_out.",
+            "Include a release_gate (gate_kind=signed_commits) confirming every commit since the previous tag is signed (git log \u003cprev\u003e..HEAD --pretty='%h %G?' shows only G) and GitHub-verified, and sign the release tag (git tag -s)."
+          ],
+          "when_to_use": "Use when cutting a tagged release, building artifacts, verifying test/SLO gates, and tracking GitHub Releases rollout.",
+          "workflows": [
+            {
+              "name": "Cut and verify a release train",
+              "steps": [
+                "axiloom new release_train \"vX.Y.Z\" --dim release",
+                "axiloom new release_gate \"go test -race \u0026 validate --strict\" --dim release --parent \u003cTRAIN-KEY\u003e",
+                "axiloom move \u003cGATE-KEY\u003e scanning \u0026\u0026 axiloom move \u003cGATE-KEY\u003e approved",
+                "axiloom move \u003cTRAIN-KEY\u003e freeze \u0026\u0026 axiloom move \u003cTRAIN-KEY\u003e canary \u0026\u0026 axiloom move \u003cTRAIN-KEY\u003e rolled_out"
+              ],
+              "trigger": "All target epics are shipped and tests pass under -race"
+            },
+            {
+              "name": "Verify signed commits \u0026 cut signed GitHub release",
+              "steps": [
+                "axiloom new release_gate \"Signed commits verified on GitHub\" --dim release --parent \u003cTRAIN-KEY\u003e --prop gate_kind=signed_commits",
+                "git log \u003cPREV_TAG\u003e..HEAD --pretty='%h %G? %s' \u0026\u0026 gh api repos/\u003cowner\u003e/\u003crepo\u003e/commits/$(git rev-parse HEAD) --jq '.commit.verification'",
+                "axiloom move \u003cGATE-KEY\u003e scanning \u0026\u0026 axiloom move \u003cGATE-KEY\u003e approved --prop commit_sha=$(git rev-parse HEAD)",
+                "git tag -s vX.Y.Z -m \"Release vX.Y.Z\" \u0026\u0026 git push origin vX.Y.Z"
+              ],
+              "trigger": "Before transitioning release_train to canary/rolled_out"
+            }
+          ]
+        },
+        "algebras": [
+          "B",
+          "C"
+        ],
+        "id": "curator-release-v1",
+        "schema": "dimension-schema/v1",
+        "types": {
+          "deliverable": {
+            "description": "Shipped capability, binary tarball, or package included in a release_train.",
+            "initial": "staged",
+            "props": {
+              "artifact_tag": "string",
+              "commit_sha": "string",
+              "gh_release_url": "string",
+              "repo": "string",
+              "rollout_pct": "int64"
+            },
+            "states": [
+              "staged",
+              "canary",
+              "paused",
+              "verified",
+              "released",
+              "reverted"
+            ],
+            "terminal": [
+              "released",
+              "reverted"
+            ],
+            "transform_safe": [
+              "staged",
+              "paused",
+              "released",
+              "reverted"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "staged",
+                  "paused"
+                ],
+                "guards": [
+                  {
+                    "predicate_dsl": "inSet(taskboard.state, [\"done\", \"accepted\"])",
+                    "require_sound_premises": true,
+                    "require_unblocked": true
+                  }
+                ],
+                "to": "canary"
+              },
+              {
+                "from": [
+                  "canary",
+                  "verified"
+                ],
+                "to": "paused"
+              },
+              {
+                "from": [
+                  "canary"
+                ],
+                "to": "verified"
+              },
+              {
+                "from": [
+                  "verified"
+                ],
+                "guards": [
+                  {
+                    "require_sound_premises": true,
+                    "require_unblocked": true
+                  }
+                ],
+                "to": "released"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "reverted"
+              }
+            ],
+            "usage_hint": "Pin the governing SPEC/epic context and attach under the target release_train."
+          },
+          "release_gate": {
+            "description": "Mandatory quality, security, or conformance check blocking rollout.",
+            "initial": "pending",
+            "props": {
+              "commit_sha": "string",
+              "gate_kind": "string",
+              "owner": "string",
+              "repo": "string",
+              "verification_cmd": "string"
+            },
+            "states": [
+              "pending",
+              "scanning",
+              "approved",
+              "rejected",
+              "waived"
+            ],
+            "terminal": [
+              "approved",
+              "waived"
+            ],
+            "transform_safe": [
+              "pending",
+              "approved",
+              "rejected",
+              "waived"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "pending",
+                  "rejected"
+                ],
+                "to": "scanning"
+              },
+              {
+                "from": [
+                  "scanning"
+                ],
+                "guards": [
+                  {
+                    "require_sound_premises": true
+                  }
+                ],
+                "to": "approved"
+              },
+              {
+                "from": [
+                  "scanning"
+                ],
+                "to": "rejected"
+              },
+              {
+                "from": [
+                  "pending",
+                  "rejected"
+                ],
+                "to": "waived"
+              }
+            ],
+            "usage_hint": "Record concrete verification evidence (test run, validate output) before moving pending -\u003e scanning -\u003e approved."
+          },
+          "release_train": {
+            "contains": [
+              "release_gate",
+              "deliverable"
+            ],
+            "description": "Versioned release vehicle coordinating deliverables and verification gates.",
+            "initial": "planned",
+            "props": {
+              "channel": "string",
+              "repo": "string",
+              "version": "string"
+            },
+            "states": [
+              "planned",
+              "freeze",
+              "canary",
+              "paused",
+              "rolled_out",
+              "rolled_back"
+            ],
+            "terminal": [
+              "rolled_out",
+              "rolled_back"
+            ],
+            "transform_safe": [
+              "planned",
+              "paused",
+              "rolled_out",
+              "rolled_back"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "planned"
+                ],
+                "to": "freeze"
+              },
+              {
+                "from": [
+                  "freeze",
+                  "paused"
+                ],
+                "to": "canary"
+              },
+              {
+                "from": [
+                  "freeze",
+                  "canary"
+                ],
+                "to": "paused"
+              },
+              {
+                "from": [
+                  "canary"
+                ],
+                "to": "rolled_out"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "rolled_back"
+              }
+            ],
+            "usage_hint": "Promote to rolled_out only after GitHub Release tag and assets are published and all gates pass."
+          }
+        },
+        "validation_rules": [
+          {
+            "applies_to_types": [
+              "release_train"
+            ],
+            "check": "min_children",
+            "enforce_on_transition": true,
+            "id": "release.train-needs-deliverable",
+            "message": "Release train cannot freeze/roll out without at least one deliverable",
+            "min": 1,
+            "severity": "error",
+            "target_type": "deliverable",
+            "when_states": [
+              "freeze",
+              "canary",
+              "rolled_out"
+            ]
+          },
+          {
+            "allowed_states": [
+              "approved",
+              "waived"
+            ],
+            "applies_to_types": [
+              "release_train"
+            ],
+            "check": "all_children_in_states",
+            "enforce_on_transition": true,
+            "id": "release.train-gates-approved",
+            "message": "All child release gates must be approved or waived before canary/rollout",
+            "severity": "error",
+            "target_type": "release_gate",
+            "when_states": [
+              "canary",
+              "rolled_out"
+            ]
+          },
+          {
+            "applies_to_types": [
+              "deliverable"
+            ],
+            "check": "min_pinned_refs",
+            "id": "release.deliverable-needs-knowledge-trace",
+            "message": "Deliverable should trace to \u003e=1 knowledge revision (directly or via taskboard)",
+            "min": 1,
+            "severity": "warn",
+            "target_dim": "knowledge"
+          },
+          {
+            "check": "require_key",
+            "id": "release.require-readable-key",
+            "message": "Every active projection should have a readable key",
+            "severity": "warn"
+          },
+          {
+            "check": "no_stale_premises",
+            "id": "release.no-stale-premises",
+            "message": "Projection has stale pinned knowledge premise(s)",
+            "severity": "error"
+          }
+        ],
+        "version": 1
+      },
+      {
+        "agent_guide": {
+          "anti_patterns": [
+            "Do not orphan tasks without a parent story.",
+            "Do not transition an active task directly to reanchor/delete without pausing it first."
+          ],
+          "purpose": "Operational delivery DAG and containment tree (Algebras B + C): epics, stories, tasks, and bugs pinned to accepted knowledge revisions.",
+          "rules": [
+            "Follow strict hierarchy: epic -\u003e story -\u003e task | bug.",
+            "Set prop.repo (e.g. curator, skill-agents-management, curator-spec, alexis-curator-profile-registry) on epics/stories/tasks.",
+            "Pin relevant accepted knowledge SPEC revisions so staleness propagation detects upstream design changes.",
+            "Close all child tasks before accepting a story, and accept all child stories before shipping an epic.",
+            "Land code to GitHub via a signed changeset (CHG-*): git commit -S -\u003e git verify-commit HEAD -\u003e move signed -\u003e git push -\u003e verify on GitHub -\u003e move verified.",
+            "Tasks and stories cannot enter development/in_progress unless grounded on a pinned knowledge SPEC (directly or via parent story/epic)."
+          ],
+          "when_to_use": "Use for planning, breaking down work, tracking daily implementation progress, and querying the unblocked frontier.",
+          "workflows": [
+            {
+              "name": "Execute work from frontier",
+              "steps": [
+                "axiloom q 'frontier(delivery=taskboard, knowledge=knowledge)'",
+                "axiloom m 'move(\u003cTASK-KEY\u003e, to-dev)' \u0026\u0026 axiloom m 'move(\u003cTASK-KEY\u003e, development, reason=\"Starting impl\")'",
+                "axiloom m 'move(\u003cTASK-KEY\u003e, to-review)' \u0026\u0026 axiloom m 'move(\u003cTASK-KEY\u003e, reviewing)' \u0026\u0026 axiloom m 'move(\u003cTASK-KEY\u003e, done, reason=\"Tests green under -race\")'"
+              ],
+              "trigger": "Picking up the next unblocked task"
+            },
+            {
+              "name": "Land signed commit to GitHub",
+              "steps": [
+                "axiloom new changeset \"\u003csummary\u003e\" --dim taskboard --parent \u003cTASK-KEY\u003e --prop branch=master",
+                "git commit -S -m \"\u003cmessage\u003e\" \u0026\u0026 git verify-commit HEAD",
+                "axiloom move \u003cCHG-KEY\u003e signed --prop commit_sha=$(git rev-parse HEAD) --prop sig_format=ssh --prop signature_status=local_good",
+                "git push origin master \u0026\u0026 axiloom move \u003cCHG-KEY\u003e pushed --prop remote_ref=origin/master",
+                "gh api repos/\u003cowner\u003e/\u003crepo\u003e/commits/$(git rev-parse HEAD) --jq '.commit.verification' # must be verified=true",
+                "axiloom move \u003cCHG-KEY\u003e verified --prop signature_status=github_verified"
+              ],
+              "trigger": "Committing and pushing code changes for a task/story"
+            }
+          ]
+        },
+        "algebras": [
+          "B",
+          "C"
+        ],
+        "id": "curator-taskboard-v1",
+        "reactions": [
+          {
+            "actions": [
+              {
+                "as": "train",
+                "create_title": "Release Train [{{prop.repo|curator}}] (auto-opened)",
+                "dim": "release",
+                "op": "ensure_singleton",
+                "props": {
+                  "channel": "alpha",
+                  "repo": "{{prop.repo|curator}}",
+                  "version": "next"
+                },
+                "type": "release_train",
+                "where": "satisfiesAll(inSet(release.state, [\"planned\", \"freeze\"]), equals(release.props.repo, \"{{prop.repo|curator}}\"))"
+              },
+              {
+                "create_title": "Full test suites (-race) \u0026 go vet [{{prop.repo|curator}}]",
+                "dedup_by_title": true,
+                "dim": "release",
+                "op": "ensure_child",
+                "parent": "$train",
+                "props": {
+                  "gate_kind": "race_tests",
+                  "owner": "alexis",
+                  "repo": "{{prop.repo|curator}}"
+                },
+                "type": "release_gate"
+              },
+              {
+                "create_title": "Graph validate --strict (0/0) [{{prop.repo|curator}}]",
+                "dedup_by_title": true,
+                "dim": "release",
+                "op": "ensure_child",
+                "parent": "$train",
+                "props": {
+                  "gate_kind": "validate_strict",
+                  "owner": "alexis",
+                  "repo": "{{prop.repo|curator}}"
+                },
+                "type": "release_gate"
+              },
+              {
+                "create_title": "Signed commits \u0026 tag verified [{{prop.repo|curator}}]",
+                "dedup_by_title": true,
+                "dim": "release",
+                "op": "ensure_child",
+                "parent": "$train",
+                "props": {
+                  "gate_kind": "signed_commits",
+                  "owner": "alexis",
+                  "repo": "{{prop.repo|curator}}"
+                },
+                "type": "release_gate"
+              },
+              {
+                "copy_pins": true,
+                "dim": "release",
+                "inherit_ancestor_pins": true,
+                "op": "project_entity",
+                "parent": "$train",
+                "props": {
+                  "artifact_tag": "next",
+                  "repo": "{{prop.repo|curator}}",
+                  "rollout_pct": 0
+                },
+                "type": "deliverable"
+              }
+            ],
+            "id": "auto-open-release-for-story",
+            "on": "enters",
+            "when": "satisfiesAll(equals(taskboard.type, \"story\"), inSet(taskboard.state, [\"in_progress\", \"accepted\"]), isMissing(release.state))"
+          }
+        ],
+        "schema": "dimension-schema/v1",
+        "types": {
+          "bug": {
+            "description": "Defect discovered during testing, dogfooding, or production.",
+            "initial": "reported",
+            "props": {
+              "assignee": "string",
+              "severity": "string"
+            },
+            "states": [
+              "reported",
+              "triaged",
+              "fixing",
+              "paused",
+              "qa",
+              "verified",
+              "wontfix"
+            ],
+            "terminal": [
+              "verified",
+              "wontfix"
+            ],
+            "transform_safe": [
+              "reported",
+              "triaged",
+              "paused",
+              "verified",
+              "wontfix"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "reported"
+                ],
+                "to": "triaged"
+              },
+              {
+                "from": [
+                  "triaged",
+                  "paused"
+                ],
+                "guards": [
+                  {
+                    "require_sound_premises": true,
+                    "require_unblocked": true
+                  }
+                ],
+                "to": "fixing"
+              },
+              {
+                "from": [
+                  "fixing",
+                  "qa"
+                ],
+                "to": "paused"
+              },
+              {
+                "from": [
+                  "fixing"
+                ],
+                "to": "qa"
+              },
+              {
+                "from": [
+                  "qa"
+                ],
+                "guards": [
+                  {
+                    "require_sound_premises": true,
+                    "require_unblocked": true
+                  }
+                ],
+                "to": "verified"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "wontfix"
+              }
+            ],
+            "usage_hint": "Attach under a story or epic; record root cause and regression test on completion."
+          },
+          "changeset": {
+            "description": "Signed git commit / PR changeset governed by the config-driven GitHub landing pipeline.",
+            "initial": "draft",
+            "key_prefix": "CHG",
+            "props": {
+              "branch": "string",
+              "commit_sha": "string",
+              "gh_url": "string",
+              "remote_ref": "string",
+              "sig_format": "string"
+            },
+            "states": [
+              "draft",
+              "signed",
+              "pushed",
+              "verified",
+              "reverted"
+            ],
+            "terminal": [
+              "verified",
+              "reverted"
+            ],
+            "transform_safe": [
+              "draft",
+              "verified",
+              "reverted"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "draft"
+                ],
+                "to": "signed"
+              },
+              {
+                "from": [
+                  "signed"
+                ],
+                "to": "pushed"
+              },
+              {
+                "from": [
+                  "pushed"
+                ],
+                "to": "verified"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "reverted"
+              }
+            ],
+            "usage_hint": "Attach to a story/task via --parent; move draft -\u003e signed -\u003e pushed -\u003e verified with commit_sha, signature_status, remote_ref props."
+          },
+          "epic": {
+            "contains": [
+              "story"
+            ],
+            "description": "Top-level initiative grouping stories for a major SPEC or milestone.",
+            "initial": "discovery",
+            "props": {
+              "owner": "string",
+              "quarter": "string",
+              "repo": "string"
+            },
+            "states": [
+              "discovery",
+              "active",
+              "paused",
+              "shipped",
+              "dropped"
+            ],
+            "terminal": [
+              "shipped",
+              "dropped"
+            ],
+            "transform_safe": [
+              "discovery",
+              "paused",
+              "shipped",
+              "dropped"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "discovery",
+                  "paused"
+                ],
+                "to": "active"
+              },
+              {
+                "from": [
+                  "active"
+                ],
+                "to": "paused"
+              },
+              {
+                "from": [
+                  "active"
+                ],
+                "to": "shipped"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "dropped"
+              }
+            ],
+            "usage_hint": "Keep active while stories execute; move to shipped only when all child stories are accepted."
+          },
+          "story": {
+            "contains": [
+              "task",
+              "bug",
+              "changeset"
+            ],
+            "description": "Cohesive user- or agent-facing deliverable under an epic.",
+            "initial": "backlog",
+            "obligation_dim": "release",
+            "props": {
+              "owner": "string",
+              "points": "int64",
+              "repo": "string"
+            },
+            "states": [
+              "backlog",
+              "refined",
+              "in_progress",
+              "paused",
+              "accepted",
+              "dropped"
+            ],
+            "terminal": [
+              "accepted",
+              "dropped"
+            ],
+            "transform_safe": [
+              "backlog",
+              "paused",
+              "accepted",
+              "dropped"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "backlog"
+                ],
+                "to": "refined"
+              },
+              {
+                "from": [
+                  "refined",
+                  "paused"
+                ],
+                "to": "in_progress"
+              },
+              {
+                "from": [
+                  "in_progress"
+                ],
+                "to": "paused"
+              },
+              {
+                "from": [
+                  "in_progress"
+                ],
+                "to": "accepted"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "dropped"
+              }
+            ],
+            "usage_hint": "Break into concrete tasks; move to accepted once all child tasks are done."
+          },
+          "task": {
+            "contains": [
+              "changeset"
+            ],
+            "description": "Atomic engineering work unit under a story.",
+            "initial": "backlog",
+            "props": {
+              "assignee": "string",
+              "branch": "string",
+              "commit_sha": "string",
+              "estimate": "int64",
+              "ext_key": "string",
+              "repo": "string"
+            },
+            "states": [
+              "backlog",
+              "analysis",
+              "to-dev",
+              "development",
+              "paused",
+              "to-review",
+              "reviewing",
+              "done",
+              "closed"
+            ],
+            "terminal": [
+              "done",
+              "closed"
+            ],
+            "transform_safe": [
+              "backlog",
+              "paused",
+              "done",
+              "closed"
+            ],
+            "transitions": [
+              {
+                "from": [
+                  "backlog"
+                ],
+                "to": "analysis"
+              },
+              {
+                "from": [
+                  "backlog",
+                  "analysis",
+                  "paused"
+                ],
+                "to": "to-dev"
+              },
+              {
+                "from": [
+                  "development",
+                  "reviewing",
+                  "to-review"
+                ],
+                "to": "paused"
+              },
+              {
+                "from": [
+                  "to-dev"
+                ],
+                "guards": [
+                  {
+                    "require_sound_premises": true,
+                    "require_unblocked": true
+                  }
+                ],
+                "to": "development"
+              },
+              {
+                "from": [
+                  "development"
+                ],
+                "to": "to-review"
+              },
+              {
+                "from": [
+                  "to-review"
+                ],
+                "to": "reviewing"
+              },
+              {
+                "from": [
+                  "reviewing"
+                ],
+                "to": "to-dev"
+              },
+              {
+                "from": [
+                  "to-review",
+                  "reviewing"
+                ],
+                "guards": [
+                  {
+                    "require_sound_premises": true,
+                    "require_unblocked": true
+                  }
+                ],
+                "to": "done"
+              },
+              {
+                "from": [
+                  "*"
+                ],
+                "to": "closed"
+              }
+            ],
+            "usage_hint": "Move through backlog -\u003e to-dev -\u003e development -\u003e to-review -\u003e reviewing -\u003e done with concise audit reasons."
+          }
+        },
+        "validation_rules": [
+          {
+            "applies_to_types": [
+              "task"
+            ],
+            "check": "require_parent",
+            "id": "taskboard.story-task-needs-parent",
+            "message": "Sub-tasks should belong to a parent story in Algebra C (stories may be standalone)",
+            "severity": "warn"
+          },
+          {
+            "check": "require_key",
+            "id": "taskboard.require-readable-key",
+            "message": "Every active projection should have a readable key",
+            "severity": "warn"
+          },
+          {
+            "check": "no_stale_premises",
+            "id": "taskboard.no-stale-premises",
+            "message": "Projection has stale pinned knowledge premise(s)",
+            "severity": "error"
+          },
+          {
+            "applies_to_types": [
+              "changeset"
+            ],
+            "check": "predicate_dsl",
+            "enforce_on_transition": true,
+            "id": "taskboard.changeset-needs-signed-commit",
+            "message": "Changeset requires a valid commit_sha and verified signature_status (local_good or github_verified)",
+            "predicate_dsl": "satisfiesAll(matchesRegex(taskboard.props.commit_sha, \"^[0-9a-f]{7,40}$\"), inSet(taskboard.props.signature_status, [\"local_good\", \"github_verified\"]))",
+            "severity": "error",
+            "when_states": [
+              "signed",
+              "pushed",
+              "verified"
+            ]
+          },
+          {
+            "applies_to_types": [
+              "changeset"
+            ],
+            "check": "predicate_dsl",
+            "enforce_on_transition": true,
+            "id": "taskboard.changeset-needs-github-verified",
+            "message": "Changeset cannot enter verified until GitHub confirms commit.verification.verified == true and remote_ref is set",
+            "predicate_dsl": "satisfiesAll(equals(taskboard.props.signature_status, \"github_verified\"), not(isMissing(taskboard.props.remote_ref)))",
+            "severity": "error",
+            "when_states": [
+              "verified"
+            ]
+          },
+          {
+            "applies_to_types": [
+              "story"
+            ],
+            "check": "require_cross_dim",
+            "id": "taskboard.story-needs-release",
+            "message": "Accepted stories must be projected into release as a deliverable",
+            "severity": "error",
+            "target_dim": "release",
+            "when_states": [
+              "accepted"
+            ]
+          },
+          {
+            "applies_to_types": [
+              "story"
+            ],
+            "check": "min_pinned_refs",
+            "enforce_on_transition": true,
+            "id": "taskboard.story-needs-spec",
+            "inherit_ancestors": true,
+            "message": "Story cannot enter in_progress/accepted without a pinned knowledge SPEC (directly or on parent epic)",
+            "min": 1,
+            "severity": "error",
+            "target_dim": "knowledge",
+            "when_states": [
+              "in_progress",
+              "accepted"
+            ]
+          },
+          {
+            "applies_to_types": [
+              "task"
+            ],
+            "check": "min_pinned_refs",
+            "enforce_on_transition": true,
+            "id": "taskboard.task-needs-spec",
+            "inherit_ancestors": true,
+            "message": "Task cannot enter development/done without a pinned knowledge SPEC (directly or on parent story/epic)",
+            "min": 1,
+            "severity": "error",
+            "target_dim": "knowledge",
+            "when_states": [
+              "development",
+              "to-review",
+              "reviewing",
+              "done"
+            ]
+          }
+        ],
+        "version": 2
+      }
+    ],
+    "ui": {
+      "collapsed_sections": [
+        "edges"
+      ],
+      "default_layout": "packed",
+      "dim_labels": {
+        "knowledge": "Knowledge",
+        "release": "Release",
+        "taskboard": "Taskboard"
+      },
+      "edge_labels": {
+        "blocked_by": "Blocked by",
+        "contains": "Contains",
+        "evidences": "Evidences",
+        "pins": "Pins",
+        "same_entity": "Same entity",
+        "supports": "Supports"
+      },
+      "focus_one_hop": false,
+      "hide_done": false,
+      "presets": [
+        {
+          "id": "all",
+          "label": "All"
+        },
+        {
+          "dimensions": [
+            "knowledge"
+          ],
+          "id": "specs",
+          "label": "Specs",
+          "layout": "dagre"
+        },
+        {
+          "dimensions": [
+            "taskboard"
+          ],
+          "hide_done": true,
+          "id": "tasks",
+          "label": "Tasks"
+        },
+        {
+          "dimensions": [
+            "release"
+          ],
+          "id": "release",
+          "label": "Release"
+        }
+      ],
+      "show_frontier": true,
+      "show_transitive": true,
+      "type_labels": {
+        "adr": "ADR",
+        "axiom": "Axiom",
+        "bug": "Bug",
+        "changeset": "Changeset",
+        "conformance": "Conformance Suite",
+        "deliverable": "Deliverable",
+        "epic": "Epic",
+        "profile": "Profile",
+        "registry": "Registry / Schema",
+        "release_gate": "Gate",
+        "release_train": "Train",
+        "rfc": "RFC",
+        "spec": "Spec",
+        "story": "Story",
+        "task": "Task"
+      }
+    }
+  }
+}

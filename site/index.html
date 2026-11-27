@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SealLink — Sovereign Content-Addressed Namecoin-Anchored Overlay Protocol</title>
+  <meta name="description" content="Zero-trust N-party contractual overlay protocol with deterministic RFC 8785 JCS wire format, 520-byte Namecoin d/<handle> chain anchoring, N-slot origin certificates, and 89/89 executable refusal conformance." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="loom-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand" aria-label="SealLink Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="28" height="28" rx="8" stroke="url(#axGrad)" stroke-width="2" />
+          <circle cx="13" cy="13" r="5" stroke="url(#axGrad)" stroke-width="2.1" />
+          <circle cx="19" cy="19" r="5" stroke="#34d399" stroke-width="2.1" />
+          <defs>
+            <linearGradient id="axGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#34d399" />
+              <stop offset="0.55" stop-color="#38bdf8" />
+              <stop offset="1" stop-color="#8b5cf6" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="brand-name">seallink</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#ecosystem">Protocol Layers</a>
+        <a href="#live-graph">Live Spec Graph</a>
+        <a href="#live-config">Live Config</a>
+        <a href="#architecture">3-Valued Verdict</a>
+        <a href="#automation">Conformance</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="seq-pill" id="header-seq-pill" title="Latest synced Axiloom journal sequence for SealLink">
+          <span class="pulse-dot"></span>
+          <span id="header-seq-text">seq ···</span>
+        </span>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/relux-works/seallink-spec" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="eyebrow">
+          <span class="badge badge-emerald">Sovereign Overlay Protocol v1.0</span>
+          <span>89/89 Refusal Matrix · Dual Implementation · Namecoin nc28.0 Chain-Tested</span>
+        </div>
+
+        <h1>
+          Sovereign <span class="grad-text">Namecoin-anchored identity, contracts, and capabilities</span>.
+        </h1>
+
+        <p class="hero-sub">
+          <strong>SealLink</strong> is a peer-to-peer content-addressed overlay protocol anchored in Namecoin
+          <code>d/&lt;handle&gt;</code> 520-byte namespaces. Every frame, origin certificate, N-party contract, and
+          capability grant is verified deterministically with zero implicit CA or DNS trust.
+        </p>
+
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#ecosystem">Explore Protocol Stack</a>
+          <a class="btn btn-ghost" href="#live-graph">Live Spec Graph ↓</a>
+          <a class="btn btn-ghost" href="https://github.com/relux-works/seallink-spec" target="_blank" rel="noopener noreferrer">
+            GitHub →
+          </a>
+        </div>
+
+        <div class="metrics-wrap">
+          <div class="metrics-caption">
+            <span class="metrics-caption-left">
+              <span class="pulse-dot"></span>
+              <span><strong>Live epistemic graph from the SealLink Axiloom board</strong> — auto-synced via <code>axiloom-spec-sync</code></span>
+            </span>
+            <span class="metrics-caption-right mono">
+              <span id="hero-provenance">verified via spec-graph.json</span>
+              <a href="#live-graph" class="metrics-verify">Inspect ↓</a>
+            </span>
+          </div>
+          <div class="metrics-strip" id="metrics-strip">
+            <div class="metric-card">
+              <span class="metric-label">Axioms (Roots)</span>
+              <strong class="metric-value" id="stat-axioms">—</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Accepted Specs</span>
+              <strong class="metric-value" id="stat-specs">—</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Support Edges</span>
+              <strong class="metric-value" id="stat-edges">—</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Profiles &amp; Suites</span>
+              <strong class="metric-value" id="stat-work">—</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Journal Seq</span>
+              <strong class="metric-value mono" id="stat-seq">—</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ecosystem">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Layered Normative Architecture · RFC 2119 / RFC 8174</span>
+            <h2>7 Core Specifications, 3 Domain Profiles, 8 SSOT Registries &amp; 89/89 Conformance</h2>
+            <p class="section-desc">
+              Every SealLink primitive separates machine-readable SSOT registries (<code>registries/*.json</code>,
+              <code>schemas/*.json</code>) from normative prose and executable conformance vectors verified across
+              independent Python and Node.js reference runners.
+            </p>
+          </div>
+        </div>
+
+        <div class="card-grid-2">
+          <article class="feature-card eco-card">
+            <div class="eco-head">
+              <span class="badge badge-violet">Wire, ChainView &amp; Custody (SPEC-01..03)</span>
+              <a class="eco-repo mono" href="https://github.com/relux-works/seallink-spec" target="_blank" rel="noopener noreferrer">SPEC-001..003 ↗</a>
+            </div>
+            <h3>RFC 8785 JCS Wire &amp; Namecoin 520-Byte Anchors</h3>
+            <p>
+              Restricted RFC 8785 JSON Canonicalization (safe integers <code>±(2^53−1)</code>, NFC, no floats),
+              abstract <code>ChainView</code> (<code>fresh | degraded | expired</code>) with 6-block finality, and
+              two-tier custody (<code>K_root</code> / <code>K_ops</code>) with <code>IdentityManifest</code> hash-chains.
+            </p>
+            <div class="eco-pills mono"><span>RFC 8785 JCS</span><span>d/&lt;handle&gt; 520B</span><span>6-Block Finality</span><span>K_root / K_ops</span></div>
+          </article>
+
+          <article class="feature-card eco-card">
+            <div class="eco-head">
+              <span class="badge badge-cyan">Origins, Contracts &amp; Grants (SPEC-04..07)</span>
+              <a class="eco-repo mono" href="https://github.com/relux-works/seallink-spec" target="_blank" rel="noopener noreferrer">SPEC-004..007 ↗</a>
+            </div>
+            <h3>N-Slot Origins, N-Party Contracts &amp; Capability Grants</h3>
+            <p>
+              <code>OriginCertificate</code> with N-slot endpoint rotation and X25519 sealed sender, salted N-party
+              contract trees (<code>ContractOffer → ContractRecord → TerminationReceipt</code>), monotonic attenuating
+              <code>Grant</code> chains, and <code>ProviderAuthority</code> leases.
+            </p>
+            <div class="eco-pills mono"><span>N-Slot Failover</span><span>X25519 Sealed</span><span>Grant Attenuation</span><span>Provider Leases</span></div>
+          </article>
+
+          <article class="feature-card eco-card">
+            <div class="eco-head">
+              <span class="badge badge-emerald">Domain Profiles (PROF-001..003)</span>
+              <a class="eco-repo mono" href="https://github.com/relux-works/seallink-spec" target="_blank" rel="noopener noreferrer">profiles/ ↗</a>
+            </div>
+            <h3>Sovereign Mail, Bounded Agents &amp; Artifacts</h3>
+            <p>
+              Three normative v1 domain profiles — <code>PROFILE-mail-v1</code> (sovereign store-and-forward mail),
+              <code>PROFILE-agent-v1</code> (bounded autonomous agent delegation with depth &amp; rate caps), and
+              <code>PROFILE-artifact-v1</code> (content-addressed artifact distribution).
+            </p>
+            <div class="eco-pills mono"><span>PROFILE-mail-v1</span><span>PROFILE-agent-v1</span><span>PROFILE-artifact-v1</span><span>Pure Composition</span></div>
+          </article>
+
+          <article class="feature-card eco-card">
+            <div class="eco-head">
+              <span class="badge badge-amber">SSOT Registries &amp; 89/89 Vectors (REG-001 · CONF-001)</span>
+              <a class="eco-repo mono" href="https://github.com/relux-works/seallink-spec" target="_blank" rel="noopener noreferrer">conformance/ ↗</a>
+            </div>
+            <h3>Executable Conformance &amp; Namecoin Regtest Traces</h3>
+            <p>
+              8 machine-readable registries (<code>89</code> refusal codes, <code>15</code> domain tags, cryptographic
+              suites, wire limits), 14 JSON Schemas, 100% refusal coverage across 18 vector suites, dual Python + Node.js
+              runners, and live <code>Namecoin Core nc28.0</code> regtest reorg traces.
+            </p>
+            <div class="eco-pills mono"><span>89/89 Refusal Codes</span><span>14 JSON Schemas</span><span>Python + Node.js</span><span>nc28.0 Regtest</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="live-graph">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Live Self-Updating Specification Graph</span>
+            <h2>Every accepted axiom &amp; SPEC — pulled live from Axiloom</h2>
+            <p class="section-desc">
+              Whenever a specification lands in Axiloom's <code>knowledge</code> dimension, an HMAC-signed
+              <code>axiloom-hook-sdk</code> bridge hook triggers <code>axiloom-spec-sync</code>, regenerating
+              <code>site/data/spec-graph.json</code> with zero manual edits.
+            </p>
+          </div>
+          <div class="sync-meta" id="sync-meta">
+            <span class="mono" id="sync-timestamp">Loading live snapshot…</span>
+            <button class="btn btn-ghost btn-sm" id="btn-reload" type="button">↻ Reload</button>
+          </div>
+        </div>
+
+        <div class="graph-shell">
+          <div class="graph-toolbar">
+            <div class="filter-group" role="tablist" aria-label="Filter node type">
+              <button class="chip active" data-filter="all" type="button">All</button>
+              <button class="chip" data-filter="axiom" type="button"><span class="dot dot-axiom"></span>Axioms</button>
+              <button class="chip" data-filter="spec" type="button"><span class="dot dot-spec"></span>Specs</button>
+              <button class="chip hidden" data-filter="profile" id="chip-filter-profile" type="button"><span class="dot dot-profile"></span>Profiles</button>
+              <button class="chip hidden" data-filter="registry" id="chip-filter-registry" type="button"><span class="dot dot-registry"></span>Registries</button>
+              <button class="chip hidden" data-filter="conformance" id="chip-filter-conformance" type="button"><span class="dot dot-conformance"></span>Conformance</button>
+              <button class="chip" data-filter="adr" id="chip-filter-adr" type="button"><span class="dot dot-adr"></span>ADRs</button>
+            </div>
+            <div class="toolbar-right">
+              <input id="graph-search" class="search-input" type="search" placeholder="Filter by key, title, or repo…" aria-label="Filter specification graph" />
+              <div class="zoom-controls">
+                <button class="icon-btn" id="btn-zoom-out" type="button" title="Zoom out">−</button>
+                <button class="icon-btn" id="btn-zoom-fit" type="button" title="Fit to view">Fit</button>
+                <button class="icon-btn" id="btn-zoom-in" type="button" title="Zoom in">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="graph-workspace">
+            <div class="graph-canvas-wrap" id="graph-canvas-wrap">
+              <svg id="spec-svg" class="spec-svg" role="img" aria-label="Interactive Axiloom specification graph"></svg>
+              <div class="graph-hint">Drag to pan · Scroll to zoom · Click any node to inspect support chain &amp; linked tasks</div>
+            </div>
+
+            <aside class="inspector" id="inspector">
+              <div class="inspector-empty" id="inspector-empty">
+                <div class="inspector-icon">◈</div>
+                <h3>Inspect any specification</h3>
+                <p>Select an axiom or SPEC node to trace its upstream premises, downstream dependents, and linked delivery epics or release trains.</p>
+              </div>
+              <div class="inspector-body hidden" id="inspector-body"></div>
+            </aside>
+          </div>
+        </div>
+
+        <details class="compiled-spec-drawer" id="compiled-spec-drawer">
+          <summary class="compiled-spec-summary">
+            <div class="compiled-spec-summary-left">
+              <span class="badge badge-violet">Unified Specification</span>
+              <strong>Full Compiled Specification Document</strong>
+              <span class="compiled-spec-hint">Expand to read or copy the complete specification assembled from the live epistemic graph</span>
+            </div>
+            <div class="compiled-spec-summary-right mono">
+              <span id="compiled-spec-stats">— nodes · — lines</span>
+              <span class="compiled-spec-chevron">▾</span>
+            </div>
+          </summary>
+          <div class="compiled-spec-body">
+            <div class="compiled-spec-toolbar">
+              <div class="filter-group" id="compiled-spec-view-tabs" role="tablist" aria-label="Compiled specification view mode">
+                <button class="chip active" data-spec-view="rendered" type="button">Structured Reader</button>
+                <button class="chip" data-spec-view="markdown" type="button">Raw Markdown (.md)</button>
+              </div>
+              <div class="toolbar-right">
+                <a class="btn btn-ghost btn-sm" href="./data/compiled-spec.md" target="_blank" rel="noopener noreferrer">Open .md ↗</a>
+                <button class="btn btn-ghost btn-sm" id="btn-copy-compiled-spec" type="button">Copy Full Spec</button>
+              </div>
+            </div>
+            <div class="compiled-spec-rendered" id="compiled-spec-rendered"></div>
+            <pre class="compiled-spec-raw hidden" id="compiled-spec-raw"><code id="compiled-spec-code">Loading compiled specification…</code></pre>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Three-Valued Verdict &amp; Sovereign Invariants</span>
+            <h2>Admit · Refuse · Close — zero undefined state transitions</h2>
+            <p class="section-desc">
+              Every SealLink protocol boundary evaluates inputs into an explicit Three-Valued Verdict:
+              <code>Admit</code> (valid state transition), <code>Refuse(code)</code> (signed <code>RefusalReceipt</code>
+              from <code>registries/refusal-codes.json</code>), or <code>Close</code> (immediate transport teardown).
+            </p>
+          </div>
+        </div>
+
+        <div class="card-grid-3">
+          <article class="feature-card">
+            <span class="badge badge-amber">Deterministic JCS Wire</span>
+            <h3>Restricted RFC 8785 &amp; Domain Separation</h3>
+            <p>
+              All signed and content-addressed payloads use Restricted RFC 8785 JCS with 15 explicit ASCII domain
+              separation prefixes (<code>seallink:&lt;object&gt;:v1\n</code>) and SHA-256 content hashes.
+            </p>
+          </article>
+          <article class="feature-card">
+            <span class="badge badge-violet">520-Byte Chain Anchor</span>
+            <h3>Compact Namecoin <code>d/&lt;handle&gt;</code> Pointers</h3>
+            <p>
+              Fits entirely inside Namecoin's 520-byte value limit (<code>{"v":1,"r":"&lt;b64url&gt;","m":"&lt;b64url&gt;","s":N}</code>)
+              with 6-block finality and fail-closed <code>ChainView</code> staleness states.
+            </p>
+          </article>
+          <article class="feature-card">
+            <span class="badge badge-emerald">Monotonic Capabilities</span>
+            <h3>Salted Contracts &amp; Attenuating Grants</h3>
+            <p>
+              Every <code>InvocationEnvelope</code> carries an explicit <code>contract_id</code> and attenuated
+              <code>Grant</code> chain verified for scope inclusion, depth caps, expiry, and revocation.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="agent-dx">
+      <div class="container split-grid">
+        <div>
+          <span class="section-kicker">4-Tier Specification Maturity Ladder</span>
+          <h2>From normative prose to live Namecoin regtest reorg traces</h2>
+          <p class="section-desc">
+            Every specification advances through four verifiable maturity tiers: <code>prose → vectors → dual-impl → chain-tested</code>,
+            backed by machine-readable SSOT registries and deterministic test harnesses.
+          </p>
+          <ul class="check-list">
+            <li>170+ numbered normative rules (<code>SL-&lt;DOMAIN&gt;-NNN</code>) with explicit <code>decided | open</code> state</li>
+            <li>8 SSOT JSON registries and 14 JSON Schemas (Draft 2020-12) validated in CI</li>
+            <li>89/89 refusal codes exercised by positive and negative conformance vectors</li>
+            <li>Dual Python + Node.js reference runners and live Namecoin Core <code>nc28.0</code> regtest traces</li>
+          </ul>
+        </div>
+
+        <div class="terminal-card">
+          <div class="terminal-bar">
+            <span class="t-dot t-red"></span><span class="t-dot t-amber"></span><span class="t-dot t-green"></span>
+            <span class="t-title mono">seallink-spec · conformance suite</span>
+          </div>
+          <pre class="terminal-code"><code><span class="t-prompt">$</span> python3 conformance/runners/python/run_vectors.py
+<span class="t-emerald">✓ 18/18 vector suites passed</span> (89/89 refusal codes covered · 100%)
+<span class="t-cyan">✓ SSOT registries:</span> 8 registries · 14 JSON schemas valid
+
+<span class="t-prompt">$</span> node conformance/runners/js/run_vectors.mjs
+<span class="t-emerald">✓ Dual-implementation parity verified</span> (Python == Node.js)
+<span class="t-violet">⚡ Namecoin Core nc28.0 regtest:</span> 5/5 lifecycle &amp; reorg traces passed</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="live-config">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Live Config-as-Code Example</span>
+            <h2>Real declarative configuration — exported live from Axiloom</h2>
+            <p class="section-desc">
+              Every schema, FSM transition, validation rule, multi-repo reaction, and hook subscription lives as data.
+              A second HMAC hook (<code>action: "sync_config_example"</code>) calls <code>projects.export_config</code>
+              whenever a spec lands and refreshes <code>site/data/config-example.json</code> automatically.
+            </p>
+          </div>
+          <div class="sync-meta">
+            <span class="mono" id="config-sync-meta">Loading live config…</span>
+            <button class="btn btn-ghost btn-sm" id="btn-copy-config" type="button">Copy JSON</button>
+            <button class="btn btn-ghost btn-sm" id="btn-reload-config" type="button">↻ Reload</button>
+          </div>
+        </div>
+
+        <div class="config-shell">
+          <div class="config-toolbar">
+            <div class="filter-group" id="config-tabs" role="tablist" aria-label="Config section">
+              <button class="chip active" data-cfg-tab="hooks" type="button">Hooks</button>
+              <button class="chip" data-cfg-tab="reactions" type="button">Reactions</button>
+              <button class="chip" data-cfg-tab="guide" type="button">Project Guide</button>
+              <button class="chip" data-cfg-tab="schemas" type="button">Schemas &amp; Rules</button>
+              <button class="chip" data-cfg-tab="full" type="button">Full JSON</button>
+            </div>
+            <div class="config-badges mono" id="config-badges"></div>
+          </div>
+
+          <div class="config-subbar hidden" id="config-schema-pills"></div>
+
+          <div class="config-viewer">
+            <pre class="config-code"><code id="config-code-el">Loading configuration example…</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="automation">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">End-to-End Verification Pipeline · CONF-001</span>
+            <h2>Four verification gates from schema validation to chain reorgs</h2>
+            <p class="section-desc">
+              SealLink specifications are continuously verified against machine-readable registries, positive/negative
+              JSON vectors, dual independent implementations, and live Namecoin Core regtest blocks.
+            </p>
+          </div>
+        </div>
+
+        <div class="flow-grid">
+          <div class="flow-step">
+            <span class="flow-num mono">01 · PROSE &amp; SSOT</span>
+            <h4>RFC 2119 + Registries</h4>
+            <p>Every rule is numbered (<code>SL-*-NNN</code>) and references machine-readable JSON registries and schemas.</p>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num mono">02 · VECTORS</span>
+            <h4>89/89 Refusal Matrix</h4>
+            <p>18 vector suites test every admit path, refusal code, and transport close condition with deterministic digests.</p>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num mono">03 · DUAL-IMPL</span>
+            <h4>Python &amp; Node.js Parity</h4>
+            <p>Independent Python and JavaScript reference engines execute identical vector fixtures with byte-exact JCS parity.</p>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num mono">04 · CHAIN-TESTED</span>
+            <h4>Namecoin nc28.0 Regtest</h4>
+            <p>Verified against live <code>namecoind</code> regtest traces including <code>name_new → name_firstupdate → name_update</code> and reorgs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span class="brand-name">seallink</span>
+        <span class="footer-sep">·</span>
+        <span class="text-muted">Built &amp; verified by relux-works</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/relux-works/seallink-spec" target="_blank" rel="noopener noreferrer">seallink-spec</a>
+        <a href="https://github.com/relux-works/seallink-landing" target="_blank" rel="noopener noreferrer">seallink-landing</a>
+        <a href="https://github.com/relux-works/axiloom-backend" target="_blank" rel="noopener noreferrer">axiloom</a>
+        <a href="https://github.com/relux-works/archon" target="_blank" rel="noopener noreferrer">archon</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

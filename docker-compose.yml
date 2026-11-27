@@ -1,0 +1,9 @@
+services:
+  landing:
+    build: .
+    container_name: axiloom-landing
+    ports:
+      - "127.0.0.1:8090:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

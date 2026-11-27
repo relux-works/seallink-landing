@@ -1,0 +1,318 @@
+{
+  "schema": "axiloom-spec-graph/v1",
+  "generated_at": "2026-11-27T00:41:37Z",
+  "project_id": "proj_ynkqnj2zyzkh5xgblhrryxpoku",
+  "project_name": "SealLink",
+  "as_of_seq": 70,
+  "stats": {
+    "total_nodes": 13,
+    "axioms": 1,
+    "specs": 7,
+    "profiles": 3,
+    "registries": 1,
+    "conformance": 1,
+    "adrs": 0,
+    "support_edges": 18,
+    "linked_work_items": 0
+  },
+  "nodes": [
+    {
+      "id": "ent_a34vh36blfkp452rbbys6qzzue",
+      "entity_id": "ent_a34vh36blfkp452rbbys6qzzue",
+      "key": "AXIOM-001",
+      "type": "axiom",
+      "title": "SPEC-00: SealLink Architecture, 8 Core Principles, Actor Ontology \u0026 SSOT Governance (SL-ARCH-001..012)",
+      "summary": "## 1. Abstract, Scope \u0026 Non-Goals\nSealLink v1.0 (1.0.0-draft.12) enables people, organizations, and autonomous software agents to register sovereign identities, relationships, contracts, verifiable credentials, and revocable powers of attorney (grants) veri...",
+      "body": "## 1. Abstract, Scope \u0026 Non-Goals\nSealLink v1.0 (1.0.0-draft.12) enables people, organizations, and autonomous software agents to register sovereign identities, relationships, contracts, verifiable credentials, and revocable powers of attorney (grants) verifiable independently on a local ledger node (ChainView / Namecoin Binding v1) without trusting issuer servers or message transports. Non-Goals: does not replace legal institutions, prove physical ground truth, mandate key hardware/transport, or allow reversible adult capacity in v1.0.\n\n## 2. Terminology \u0026 Numbered Rule Inventory\n- SL-ARCH-001 (decided): Independent Verification — verifiers MUST verify identities, chain history, anchors, and UTXO seals on their own ChainView using local verifier pins.\n- SL-ARCH-002 (decided): Three-Valued Verdict Semantics — every verification MUST terminate in Admit, Refuse (non-closing), or Close (permanent durably journaled termination). Unknown evidence MUST NEVER degrade to Admit.\n- SL-ARCH-003 (decided): Fast to Halt, Slow to Add or Transfer — seal spend closes authority on first validated observation (including local mempool accelerator); adding keys/guardians/transfers requires confirmed chain state and mandatory maturity delay.\n- SL-ARCH-004 (decided): Prose Directs Work; Typed Fields and Scripts Authorize Effects — mechanical executors MUST refuse grants with operative free-text terms (GRANT_TEXT_FORBIDDEN).\n- SL-ARCH-005 (decided): Monotonic Attenuation — delegated authority MUST ONLY narrow across capabilities, 7-predicate constraints, additive quotas, whole-parent pool sums, and windows.\n- SL-ARCH-006 (decided): Strict Key-Role Separation — closed signing domains per key role (registry/key-roles.json).\n- SL-ARCH-007 (decided): Availability-Only Storage \u0026 Transport — authenticity derives strictly from SHA-256 content addresses and signatures.\n- SL-ARCH-008..009 (decided): Actor-Agnostic Core \u0026 Two Orthogonal Axes — Certified Class (person | agent | organization | unverified) x Legal Capacity (ward -\u003e autonomous one-way).\n- SL-ARCH-010 (decided): Single Source of Truth — prose + registry/*.json + schemas/*.schema.json + vectors/*.json; maturity ladder: prose -\u003e vectors -\u003e dual-impl -\u003e chain-tested.\n- SL-ARCH-011..012 (decided): Honest Threat Model \u0026 Privacy by Default — ledger carries only commitments and UTXO seals, never plaintext PII.",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_rblmpz76yqlfzlgbqvbyxibfiu",
+      "depth": 0
+    },
+    {
+      "id": "ent_65vlj7ngue7tnohf65272wie5m",
+      "entity_id": "ent_65vlj7ngue7tnohf65272wie5m",
+      "key": "SPEC-001",
+      "type": "spec",
+      "title": "SPEC-01: Wire Format, Restricted RFC 8785 JCS, BIP-340/Ed25519/P-256 Crypto \u0026 7-Predicate Constraint Algebra (SL-WIRE-001..018)",
+      "summary": "## 1. Abstract \u0026 Scope\nDefines SealLink canonical wire serialization (Restricted RFC 8785 JCS, no floating-point numbers), dual integer domains (uint53/uint64_str), BIP-340 tagged hashes, SignatureSet \u0026 guardian_approvals[] policy binding, salted selective ...",
+      "body": "## 1. Abstract \u0026 Scope\nDefines SealLink canonical wire serialization (Restricted RFC 8785 JCS, no floating-point numbers), dual integer domains (uint53/uint64_str), BIP-340 tagged hashes, SignatureSet \u0026 guardian_approvals[] policy binding, salted selective disclosure, and the decidable 7-predicate Constraint Algebra (eq, in, not_in, prefix, suffix, range, hash_eq).\n## 2. Normative Rules (decided)\n- SL-WIRE-001..006: Zero silent repair (WIRE_NOT_CANONICAL), outer-before-semantic framing, WIRE_SIZE checked before ACTION_UNSUPPORTED.\n- SL-WIRE-007..018: BIP-340 Schnorr, RFC 8032 Ed25519, strict low-S NIST P-256 device signatures, and monotonic 7-predicate constraint evaluation.\n## 3. Maturity: vectors (230 standalone Go/Rust golden crypto/logic checks).",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_ycapubfnbtkhfmhca6mym27u7q",
+      "depth": 1
+    },
+    {
+      "id": "ent_jwsfo5p46dbpxlo7jin4bddtii",
+      "entity_id": "ent_jwsfo5p46dbpxlo7jin4bddtii",
+      "key": "SPEC-002",
+      "type": "spec",
+      "title": "SPEC-02: Abstract ChainView, Namecoin Binding v1, ScriptPolicy, Observation Brackets, SLNK OP_RETURN \u0026 UTXO Seals (SL-LEDG-001..022)",
+      "summary": "## 1. Abstract \u0026 Scope\nDefines abstract ChainView ledger oracle, Namecoin Binding Profile v1 (NAME_NEW / NAME_FIRSTUPDATE / NAME_UPDATE, CSV/SegWit), ScriptPolicy (P2WPKH and native P2WSH m-of-n multisig), opening/closing observation brackets with pre_effec...",
+      "body": "## 1. Abstract \u0026 Scope\nDefines abstract ChainView ledger oracle, Namecoin Binding Profile v1 (NAME_NEW / NAME_FIRSTUPDATE / NAME_UPDATE, CSV/SegWit), ScriptPolicy (P2WPKH and native P2WSH m-of-n multisig), opening/closing observation brackets with pre_effect_recheck, SLNK (534c4e4b) OP_RETURN actions (0x01..0x14 + forward-compatibility criticality ranges 0x15..0x2f), Merkle Batch 0x02, and UTXO seals with TRUC v3 P2A CPFP (240-sat floor).\n## 2. Maturity: chain-tested (verified on two-node Namecoin Core nc28.0 regtest).",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_ixtvo6mdlc6vaz2zscz6sbzcdm",
+      "depth": 1
+    },
+    {
+      "id": "ent_ro54mphjbhtpywej2ad4mcn75a",
+      "entity_id": "ent_ro54mphjbhtpywej2ad4mcn75a",
+      "key": "SPEC-003",
+      "type": "spec",
+      "title": "SPEC-03: Identity \u0026 Custody — 520-Byte Name Value, Multi-Role Key Taxonomy, Manifest/1, Entity Card \u0026 4-Channel Cascade (SL-IDNT-001..016)",
+      "summary": "## 1. Abstract \u0026 Scope\nDefines the 520-byte on-chain name value (role keys, on-chain role-policy pins, uniform origin commitment, manifest head m), 25 key roles with cold emergency reserve, seallink-manifest/1 with pinned providers[], seallink-card/1, 4-cha...",
+      "body": "## 1. Abstract \u0026 Scope\nDefines the 520-byte on-chain name value (role keys, on-chain role-policy pins, uniform origin commitment, manifest head m), 25 key roles with cold emergency reserve, seallink-manifest/1 with pinned providers[], seallink-card/1, 4-channel resolution cascade, provisional onboarding, and owner control plane (L0-L2 devices).\n## 2. Maturity: vectors.",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_xwykh465olhs5lgaegbqv6xq6y",
+      "depth": 1
+    },
+    {
+      "id": "ent_55kj7kbczoermnxnn4wzx23zme",
+      "entity_id": "ent_55kj7kbczoermnxnn4wzx23zme",
+      "key": "SPEC-004",
+      "type": "spec",
+      "title": "SPEC-04: Origin Certificates, N-Slot Guardianship \u0026 4-Class Quorums, Ward Non-Autonomy, Emancipation \u0026 Voluntary Rebind 0x13 (SL-ORIG-001..017)",
+      "summary": "## 1. Abstract \u0026 Scope\nDefines eternal seallink-origin/1 certificates (person, agent, organization) with salted privacy commitments, BranchKeySpec authorities (disposer_pk, arbiter_pk, challenger_pk), status_seal/roster_seal/recovery_seal continuation spine...",
+      "body": "## 1. Abstract \u0026 Scope\nDefines eternal seallink-origin/1 certificates (person, agent, organization) with salted privacy commitments, BranchKeySpec authorities (disposer_pk, arbiter_pk, challenger_pk), status_seal/roster_seal/recovery_seal continuation spines, single-use name-binding/1, N-slot guardianship with 4-class linear quorums, initial (0x12) \u0026 two-stage (0x0d/0x0e) activation, roster transitions (0x0f), ward non-autonomy, emancipation (calendar T or capacity/1), dual-mode name_recovery (0x10), and 0x13 VOLUNTARY_REBIND (144\u003c=delay_blocks\u003c=35000, BIP-113 MTP).\n## 2. Maturity: chain-tested.",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_v4f6o3apv4qblm34rthcxnd3u4",
+      "depth": 1
+    },
+    {
+      "id": "ent_ajxu4ghdvja3ztztfprfnphd5m",
+      "entity_id": "ent_ajxu4ghdvja3ztztfprfnphd5m",
+      "key": "SPEC-005",
+      "type": "spec",
+      "title": "SPEC-05: N-Party Salted Contracts, Symmetric Assent, Verifiable Credentials, Notary Acts, 0x14 LOG_CHECKPOINT \u0026 seallink-release/1 (SL-CNTR-001..019)",
+      "summary": "## 1. Abstract \u0026 Scope\nDefines N-party salted contracts (ward_origin_id, machine_clause_indices), framework nesting, confirmed contract seal termination, symmetric assent/1, verifiable credentials (eternal/revocable, 0x0b role in cred/notary/grant/release),...",
+      "body": "## 1. Abstract \u0026 Scope\nDefines N-party salted contracts (ward_origin_id, machine_clause_indices), framework nesting, confirmed contract seal termination, symmetric assent/1, verifiable credentials (eternal/revocable, 0x0b role in cred/notary/grant/release), general \u0026 artifact notary acts, 0x14 LOG_CHECKPOINT transparency/denial logs (RFC 9162 checkpoints_root + canonical Fixed-Depth-256 SMT + 4-mode seallink-log-fraud/1 + FencedJournal log-head anti-rollback), and seallink-release/1.\n## 2. Maturity: chain-tested.",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_izaynearpmo2i2e6rsyzfcheya",
+      "depth": 1
+    },
+    {
+      "id": "ent_eh3p2iwsuw6famyutyj4jyiv6u",
+      "entity_id": "ent_eh3p2iwsuw6famyutyj4jyiv6u",
+      "key": "SPEC-006",
+      "type": "spec",
+      "title": "SPEC-06: Universal Grants, Invocation \u0026 Two-Phase Crash-Safe Receipt Settlement, Depth-2 Re-Delegation, Bearer Sessions \u0026 Fenced Journals (SL-GRNT-001..014)",
+      "summary": "## 1. Abstract \u0026 Scope\nDefines seallink-grant/1 (executor vs stateless executor_ref, UTXO seal vs root window_only, acyclic single_use 0x11), invocation/1 \u0026 receipt/1, depth-2 re-delegation (R8.5 whole-parent budget sum \u0026 R8.6 disjoint coin ranges), two-pha...",
+      "body": "## 1. Abstract \u0026 Scope\nDefines seallink-grant/1 (executor vs stateless executor_ref, UTXO seal vs root window_only, acyclic single_use 0x11), invocation/1 \u0026 receipt/1, depth-2 re-delegation (R8.5 whole-parent budget sum \u0026 R8.6 disjoint coin ranges), two-phase atomic admit_and_reserve() + commit_result() crash-safe recovery, optional bearer-sessions module (seallink-session-open/1), and witness-verified FencedJournal anti-rollback.\n## 2. Maturity: chain-tested.",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_anicnmbtwg2wiav4xy4bgckyem",
+      "depth": 1
+    },
+    {
+      "id": "ent_w7dybs6pwswk7pshwvlnplyuou",
+      "entity_id": "ent_w7dybs6pwswk7pshwvlnplyuou",
+      "key": "SPEC-007",
+      "type": "spec",
+      "title": "SPEC-07: Sovereign Provider Authority, Pinned mTLS, Exclusive Service Migration (migration/1), Federated Screening \u0026 PII Disclosure (SL-SERV-001..005)",
+      "summary": "## 1. Abstract \u0026 Scope\nDefines sovereign provider authority with pinned TLS mutual auth, optional service-migration module (seallink-migration/1 with stage vs activate 4-proof cut-over), optional federated-screening module (two-phase quota-bounded screening...",
+      "body": "## 1. Abstract \u0026 Scope\nDefines sovereign provider authority with pinned TLS mutual auth, optional service-migration module (seallink-migration/1 with stage vs activate 4-proof cut-over), optional federated-screening module (two-phase quota-bounded screening + L2 approve-pii-disclosure single-hop), and SLIP extension checklists.\n## 2. Maturity: vectors.",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_djwqjhrtxdj5p4moqqpq4mtqiu",
+      "depth": 1
+    },
+    {
+      "id": "ent_bz6gvamykjmyhj5m3ifoavyana",
+      "entity_id": "ent_bz6gvamykjmyhj5m3ifoavyana",
+      "key": "CONF-001",
+      "type": "conformance",
+      "title": "Executable Conformance Suite: 89/89 Refusal Matrix, 991 Security Cases, 1179/1179 Mutation Audit \u0026 7 Live Namecoin nc28.0 Regtest Traces",
+      "summary": "Complete conformance harness: tools/seallink_verifier.py Reference Verifier Core, tools/speclint.py (5477 schema checks), tools/mutation_audit.py (477/477 refusal-return, 477/477 wrong-code, 225/225 boundary = 100.0% kill rate), tools/nc_rpc_adapter.py 9-me...",
+      "body": "Complete conformance harness: tools/seallink_verifier.py Reference Verifier Core, tools/speclint.py (5477 schema checks), tools/mutation_audit.py (477/477 refusal-return, 477/477 wrong-code, 225/225 boundary = 100.0% kill rate), tools/nc_rpc_adapter.py 9-method read-only cold observer, and 7 end-to-end live Namecoin Core nc28.0 regtest traces (49 live verdicts).",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_rj4wl6cg23tfhp77jacgh3uewu",
+      "depth": 2
+    },
+    {
+      "id": "ent_qmc47rjjx2h7qxg46mhbg3ewby",
+      "entity_id": "ent_qmc47rjjx2h7qxg46mhbg3ewby",
+      "key": "PROF-001",
+      "type": "profile",
+      "title": "PROFILE-mail-v1: Sovereign Mail Hosting \u0026 Delegated Mailbox Access (mail/list, mail/read, mail/send)",
+      "summary": "Standard domain profile for sovereign email hosting with 69B MIME mail/read receipts, executor_ref delegation, and mempool seal revocation (verified by trace-01).",
+      "body": "Standard domain profile for sovereign email hosting with 69B MIME mail/read receipts, executor_ref delegation, and mempool seal revocation (verified by trace-01).",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_l62rloeojcida6syt4dgqv5scy",
+      "depth": 2
+    },
+    {
+      "id": "ent_orzbmr5c236n7yvywettlckbre",
+      "entity_id": "ent_orzbmr5c236n7yvywettlckbre",
+      "key": "PROF-002",
+      "type": "profile",
+      "title": "PROFILE-agent-v1: Bounded Autonomous Agent Sessions, Briefs, Tool Calls \u0026 Strict-Drop Guardian Message Intake",
+      "summary": "Standard domain profile for agent/brief, agent/tool, contract-bound agent/session, and agent/guardian-message strict_drop verification with guardian_approvals[] (verified by trace-04).",
+      "body": "Standard domain profile for agent/brief, agent/tool, contract-bound agent/session, and agent/guardian-message strict_drop verification with guardian_approvals[] (verified by trace-04).",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_eo5hfhw5eigxmjow5efo5k5lia",
+      "depth": 2
+    },
+    {
+      "id": "ent_hxmuxlreakjhoswxwvtmbtxwvu",
+      "entity_id": "ent_hxmuxlreakjhoswxwvtmbtxwvu",
+      "key": "PROF-003",
+      "type": "profile",
+      "title": "PROFILE-artifact-v1: Decentralized Artifact Notarization Gatekeeper (fsverity-sha256, m-of-n, SMT veto) \u0026 Tier-2 SPV",
+      "summary": "Optional conformance module artifact-notarization (SL-ARTF-001..006): seallink-ticket/1, m-of-n quorum, absent-notary target: SMT veto, release_floor, Linux FS_IOC_MEASURE_VERITY fsverity-sha256, and consensus-exact 7-check Tier-2 SPV SegWitNameUpdateProof ...",
+      "body": "Optional conformance module artifact-notarization (SL-ARTF-001..006): seallink-ticket/1, m-of-n quorum, absent-notary target: SMT veto, release_floor, Linux FS_IOC_MEASURE_VERITY fsverity-sha256, and consensus-exact 7-check Tier-2 SPV SegWitNameUpdateProof with Namecoin nc28.0 CAuxPow \u0026 H-2017 retarget.",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_3c45n45aktzykaadnzcp73fikq",
+      "depth": 2
+    },
+    {
+      "id": "ent_yev3ljct4dghdtelbo7mu76clm",
+      "entity_id": "ent_yev3ljct4dghdtelbo7mu76clm",
+      "key": "REG-001",
+      "type": "registry",
+      "title": "SSOT Machine-Readable Registries (8 JSON registries) \u0026 Closed Draft 2020-12 Schemas (14 RE2-gated schemas)",
+      "summary": "8 authoritative SSOT registries: object-types.json (37 types), refusal-codes.json (89 codes), actions.json (7 actions), artifact-schemes.json (6 hash schemes including works.relux.curator/content-v2), opreturn-actions.json (0x01..0x2f), key-roles.json (25 r...",
+      "body": "8 authoritative SSOT registries: object-types.json (37 types), refusal-codes.json (89 codes), actions.json (7 actions), artifact-schemes.json (6 hash schemes including works.relux.curator/content-v2), opreturn-actions.json (0x01..0x2f), key-roles.json (25 roles), service-types.json (8 types), constraints.json (7 predicates), plus 14 Draft 2020-12 JSON Schemas.",
+      "state": "accepted",
+      "support_state": "supported",
+      "head_revision_id": "rev_gqburkf2gsawc6t6zyxlkmvpvu",
+      "depth": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "sg_ns436z6lobgzp3ov3axiknnrba:rev_v4f6o3apv4qblm34rthcxnd3u4",
+      "source": "ent_55kj7kbczoermnxnn4wzx23zme",
+      "target": "ent_orzbmr5c236n7yvywettlckbre",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_6lswnlmqktoqymcnzn4ffzfn4e:rev_ycapubfnbtkhfmhca6mym27u7q",
+      "source": "ent_65vlj7ngue7tnohf65272wie5m",
+      "target": "ent_bz6gvamykjmyhj5m3ifoavyana",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_qvw55lmbdfzf72svgoynz6rpjm:rev_ycapubfnbtkhfmhca6mym27u7q",
+      "source": "ent_65vlj7ngue7tnohf65272wie5m",
+      "target": "ent_yev3ljct4dghdtelbo7mu76clm",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_nirnua6oc3lxq6otlatowhrjle:rev_rblmpz76yqlfzlgbqvbyxibfiu",
+      "source": "ent_a34vh36blfkp452rbbys6qzzue",
+      "target": "ent_55kj7kbczoermnxnn4wzx23zme",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_4mge26ef3n3a5oc4klba34kad4:rev_rblmpz76yqlfzlgbqvbyxibfiu",
+      "source": "ent_a34vh36blfkp452rbbys6qzzue",
+      "target": "ent_65vlj7ngue7tnohf65272wie5m",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_3gajzhhvbgbqlfxzos7t2grkv4:rev_rblmpz76yqlfzlgbqvbyxibfiu",
+      "source": "ent_a34vh36blfkp452rbbys6qzzue",
+      "target": "ent_ajxu4ghdvja3ztztfprfnphd5m",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_x26arojk4qzmkgqxy6eyg6yzha:rev_rblmpz76yqlfzlgbqvbyxibfiu",
+      "source": "ent_a34vh36blfkp452rbbys6qzzue",
+      "target": "ent_eh3p2iwsuw6famyutyj4jyiv6u",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_lvg5nyqqpccuqmb7houwi5iktu:rev_rblmpz76yqlfzlgbqvbyxibfiu",
+      "source": "ent_a34vh36blfkp452rbbys6qzzue",
+      "target": "ent_jwsfo5p46dbpxlo7jin4bddtii",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_d5wj2en5i6wbfxtmsbxwvekkz4:rev_rblmpz76yqlfzlgbqvbyxibfiu",
+      "source": "ent_a34vh36blfkp452rbbys6qzzue",
+      "target": "ent_ro54mphjbhtpywej2ad4mcn75a",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_zc52f6j6hqi5dqilwpsvfwr6wm:rev_rblmpz76yqlfzlgbqvbyxibfiu",
+      "source": "ent_a34vh36blfkp452rbbys6qzzue",
+      "target": "ent_w7dybs6pwswk7pshwvlnplyuou",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_gjrawg4vpcrkhc4v4f4t4ywglm:rev_izaynearpmo2i2e6rsyzfcheya",
+      "source": "ent_ajxu4ghdvja3ztztfprfnphd5m",
+      "target": "ent_hxmuxlreakjhoswxwvtmbtxwvu",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_6lswnlmqktoqymcnzn4ffzfn4e:rev_anicnmbtwg2wiav4xy4bgckyem",
+      "source": "ent_eh3p2iwsuw6famyutyj4jyiv6u",
+      "target": "ent_bz6gvamykjmyhj5m3ifoavyana",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_ns436z6lobgzp3ov3axiknnrba:rev_anicnmbtwg2wiav4xy4bgckyem",
+      "source": "ent_eh3p2iwsuw6famyutyj4jyiv6u",
+      "target": "ent_orzbmr5c236n7yvywettlckbre",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_i6mtyqd2hqm7vrovz2z5r7wx6e:rev_anicnmbtwg2wiav4xy4bgckyem",
+      "source": "ent_eh3p2iwsuw6famyutyj4jyiv6u",
+      "target": "ent_qmc47rjjx2h7qxg46mhbg3ewby",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_6lswnlmqktoqymcnzn4ffzfn4e:rev_ixtvo6mdlc6vaz2zscz6sbzcdm",
+      "source": "ent_jwsfo5p46dbpxlo7jin4bddtii",
+      "target": "ent_bz6gvamykjmyhj5m3ifoavyana",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_gjrawg4vpcrkhc4v4f4t4ywglm:rev_ixtvo6mdlc6vaz2zscz6sbzcdm",
+      "source": "ent_jwsfo5p46dbpxlo7jin4bddtii",
+      "target": "ent_hxmuxlreakjhoswxwvtmbtxwvu",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_i6mtyqd2hqm7vrovz2z5r7wx6e:rev_xwykh465olhs5lgaegbqv6xq6y",
+      "source": "ent_ro54mphjbhtpywej2ad4mcn75a",
+      "target": "ent_qmc47rjjx2h7qxg46mhbg3ewby",
+      "kind": "supports",
+      "label": "supports"
+    },
+    {
+      "id": "sg_qvw55lmbdfzf72svgoynz6rpjm:rev_xwykh465olhs5lgaegbqv6xq6y",
+      "source": "ent_ro54mphjbhtpywej2ad4mcn75a",
+      "target": "ent_yev3ljct4dghdtelbo7mu76clm",
+      "kind": "supports",
+      "label": "supports"
+    }
+  ],
+  "compiled_markdown": "# SealLink — Unified Compiled Specification\n\n- **Project ID:** `proj_ynkqnj2zyzkh5xgblhrryxpoku`\n- **Journal Sequence (`as_of_seq`):** `#70`\n- **Generated At:** `2026-11-27T00:41:37Z`\n- **Total Epistemic Nodes:** `13` (`18` support edges)\n\n## Table of Contents\n\n- **1. Root Axioms (Foundational Invariants)**\n  - [`AXIOM-001` — SPEC-00: SealLink Architecture, 8 Core Principles, Actor Ontology \u0026 SSOT Governance (SL-ARCH-001..012)](#axiom-001)\n- **2. Normative Specifications (RFC 2119 / RFC 8174)**\n  - [`SPEC-001` — SPEC-01: Wire Format, Restricted RFC 8785 JCS, BIP-340/Ed25519/P-256 Crypto \u0026 7-Predicate Constraint Algebra (SL-WIRE-001..018)](#spec-001)\n  - [`SPEC-002` — SPEC-02: Abstract ChainView, Namecoin Binding v1, ScriptPolicy, Observation Brackets, SLNK OP_RETURN \u0026 UTXO Seals (SL-LEDG-001..022)](#spec-002)\n  - [`SPEC-003` — SPEC-03: Identity \u0026 Custody — 520-Byte Name Value, Multi-Role Key Taxonomy, Manifest/1, Entity Card \u0026 4-Channel Cascade (SL-IDNT-001..016)](#spec-003)\n  - [`SPEC-004` — SPEC-04: Origin Certificates, N-Slot Guardianship \u0026 4-Class Quorums, Ward Non-Autonomy, Emancipation \u0026 Voluntary Rebind 0x13 (SL-ORIG-001..017)](#spec-004)\n  - [`SPEC-005` — SPEC-05: N-Party Salted Contracts, Symmetric Assent, Verifiable Credentials, Notary Acts, 0x14 LOG_CHECKPOINT \u0026 seallink-release/1 (SL-CNTR-001..019)](#spec-005)\n  - [`SPEC-006` — SPEC-06: Universal Grants, Invocation \u0026 Two-Phase Crash-Safe Receipt Settlement, Depth-2 Re-Delegation, Bearer Sessions \u0026 Fenced Journals (SL-GRNT-001..014)](#spec-006)\n  - [`SPEC-007` — SPEC-07: Sovereign Provider Authority, Pinned mTLS, Exclusive Service Migration (migration/1), Federated Screening \u0026 PII Disclosure (SL-SERV-001..005)](#spec-007)\n- **3. Domain \u0026 Composition Profiles**\n  - [`PROF-001` — PROFILE-mail-v1: Sovereign Mail Hosting \u0026 Delegated Mailbox Access (mail/list, mail/read, mail/send)](#prof-001)\n  - [`PROF-002` — PROFILE-agent-v1: Bounded Autonomous Agent Sessions, Briefs, Tool Calls \u0026 Strict-Drop Guardian Message Intake](#prof-002)\n  - [`PROF-003` — PROFILE-artifact-v1: Decentralized Artifact Notarization Gatekeeper (fsverity-sha256, m-of-n, SMT veto) \u0026 Tier-2 SPV](#prof-003)\n- **4. SSOT Machine-Readable Registries \u0026 Schemas**\n  - [`REG-001` — SSOT Machine-Readable Registries (8 JSON registries) \u0026 Closed Draft 2020-12 Schemas (14 RE2-gated schemas)](#reg-001)\n- **5. Executable Conformance Suites \u0026 Vector Matrices**\n  - [`CONF-001` — Executable Conformance Suite: 89/89 Refusal Matrix, 991 Security Cases, 1179/1179 Mutation Audit \u0026 7 Live Namecoin nc28.0 Regtest Traces](#conf-001)\n\n---\n\n## 1. Root Axioms (Foundational Invariants)\n\n### `AXIOM-001` — SPEC-00: SealLink Architecture, 8 Core Principles, Actor Ontology \u0026 SSOT Governance (SL-ARCH-001..012)\n\n- **Type:** `axiom` · **State:** `accepted` · **Support:** `supported` · **Depth:** `0` · **Revision:** `rev_rblmpz76yqlfzlgbqvbyxibfiu`\n- **Supports Downstream:** `SPEC-004`, `SPEC-001`, `SPEC-005`, `SPEC-006`, `SPEC-002`, `SPEC-003`, `SPEC-007`\n\n## 1. Abstract, Scope \u0026 Non-Goals\nSealLink v1.0 (1.0.0-draft.12) enables people, organizations, and autonomous software agents to register sovereign identities, relationships, contracts, verifiable credentials, and revocable powers of attorney (grants) verifiable independently on a local ledger node (ChainView / Namecoin Binding v1) without trusting issuer servers or message transports. Non-Goals: does not replace legal institutions, prove physical ground truth, mandate key hardware/transport, or allow reversible adult capacity in v1.0.\n\n## 2. Terminology \u0026 Numbered Rule Inventory\n- SL-ARCH-001 (decided): Independent Verification — verifiers MUST verify identities, chain history, anchors, and UTXO seals on their own ChainView using local verifier pins.\n- SL-ARCH-002 (decided): Three-Valued Verdict Semantics — every verification MUST terminate in Admit, Refuse (non-closing), or Close (permanent durably journaled termination). Unknown evidence MUST NEVER degrade to Admit.\n- SL-ARCH-003 (decided): Fast to Halt, Slow to Add or Transfer — seal spend closes authority on first validated observation (including local mempool accelerator); adding keys/guardians/transfers requires confirmed chain state and mandatory maturity delay.\n- SL-ARCH-004 (decided): Prose Directs Work; Typed Fields and Scripts Authorize Effects — mechanical executors MUST refuse grants with operative free-text terms (GRANT_TEXT_FORBIDDEN).\n- SL-ARCH-005 (decided): Monotonic Attenuation — delegated authority MUST ONLY narrow across capabilities, 7-predicate constraints, additive quotas, whole-parent pool sums, and windows.\n- SL-ARCH-006 (decided): Strict Key-Role Separation — closed signing domains per key role (registry/key-roles.json).\n- SL-ARCH-007 (decided): Availability-Only Storage \u0026 Transport — authenticity derives strictly from SHA-256 content addresses and signatures.\n- SL-ARCH-008..009 (decided): Actor-Agnostic Core \u0026 Two Orthogonal Axes — Certified Class (person | agent | organization | unverified) x Legal Capacity (ward -\u003e autonomous one-way).\n- SL-ARCH-010 (decided): Single Source of Truth — prose + registry/*.json + schemas/*.schema.json + vectors/*.json; maturity ladder: prose -\u003e vectors -\u003e dual-impl -\u003e chain-tested.\n- SL-ARCH-011..012 (decided): Honest Threat Model \u0026 Privacy by Default — ledger carries only commitments and UTXO seals, never plaintext PII.\n\n---\n\n## 2. Normative Specifications (RFC 2119 / RFC 8174)\n\n### `SPEC-001` — SPEC-01: Wire Format, Restricted RFC 8785 JCS, BIP-340/Ed25519/P-256 Crypto \u0026 7-Predicate Constraint Algebra (SL-WIRE-001..018)\n\n- **Type:** `spec` · **State:** `accepted` · **Support:** `supported` · **Depth:** `1` · **Revision:** `rev_ycapubfnbtkhfmhca6mym27u7q`\n- **Grounded On Premises:** `AXIOM-001`\n- **Supports Downstream:** `CONF-001`, `REG-001`\n\n## 1. Abstract \u0026 Scope\nDefines SealLink canonical wire serialization (Restricted RFC 8785 JCS, no floating-point numbers), dual integer domains (uint53/uint64_str), BIP-340 tagged hashes, SignatureSet \u0026 guardian_approvals[] policy binding, salted selective disclosure, and the decidable 7-predicate Constraint Algebra (eq, in, not_in, prefix, suffix, range, hash_eq).\n## 2. Normative Rules (decided)\n- SL-WIRE-001..006: Zero silent repair (WIRE_NOT_CANONICAL), outer-before-semantic framing, WIRE_SIZE checked before ACTION_UNSUPPORTED.\n- SL-WIRE-007..018: BIP-340 Schnorr, RFC 8032 Ed25519, strict low-S NIST P-256 device signatures, and monotonic 7-predicate constraint evaluation.\n## 3. Maturity: vectors (230 standalone Go/Rust golden crypto/logic checks).\n\n---\n\n### `SPEC-002` — SPEC-02: Abstract ChainView, Namecoin Binding v1, ScriptPolicy, Observation Brackets, SLNK OP_RETURN \u0026 UTXO Seals (SL-LEDG-001..022)\n\n- **Type:** `spec` · **State:** `accepted` · **Support:** `supported` · **Depth:** `1` · **Revision:** `rev_ixtvo6mdlc6vaz2zscz6sbzcdm`\n- **Grounded On Premises:** `AXIOM-001`\n- **Supports Downstream:** `CONF-001`, `PROF-003`\n\n## 1. Abstract \u0026 Scope\nDefines abstract ChainView ledger oracle, Namecoin Binding Profile v1 (NAME_NEW / NAME_FIRSTUPDATE / NAME_UPDATE, CSV/SegWit), ScriptPolicy (P2WPKH and native P2WSH m-of-n multisig), opening/closing observation brackets with pre_effect_recheck, SLNK (534c4e4b) OP_RETURN actions (0x01..0x14 + forward-compatibility criticality ranges 0x15..0x2f), Merkle Batch 0x02, and UTXO seals with TRUC v3 P2A CPFP (240-sat floor).\n## 2. Maturity: chain-tested (verified on two-node Namecoin Core nc28.0 regtest).\n\n---\n\n### `SPEC-003` — SPEC-03: Identity \u0026 Custody — 520-Byte Name Value, Multi-Role Key Taxonomy, Manifest/1, Entity Card \u0026 4-Channel Cascade (SL-IDNT-001..016)\n\n- **Type:** `spec` · **State:** `accepted` · **Support:** `supported` · **Depth:** `1` · **Revision:** `rev_xwykh465olhs5lgaegbqv6xq6y`\n- **Grounded On Premises:** `AXIOM-001`\n- **Supports Downstream:** `PROF-001`, `REG-001`\n\n## 1. Abstract \u0026 Scope\nDefines the 520-byte on-chain name value (role keys, on-chain role-policy pins, uniform origin commitment, manifest head m), 25 key roles with cold emergency reserve, seallink-manifest/1 with pinned providers[], seallink-card/1, 4-channel resolution cascade, provisional onboarding, and owner control plane (L0-L2 devices).\n## 2. Maturity: vectors.\n\n---\n\n### `SPEC-004` — SPEC-04: Origin Certificates, N-Slot Guardianship \u0026 4-Class Quorums, Ward Non-Autonomy, Emancipation \u0026 Voluntary Rebind 0x13 (SL-ORIG-001..017)\n\n- **Type:** `spec` · **State:** `accepted` · **Support:** `supported` · **Depth:** `1` · **Revision:** `rev_v4f6o3apv4qblm34rthcxnd3u4`\n- **Grounded On Premises:** `AXIOM-001`\n- **Supports Downstream:** `PROF-002`\n\n## 1. Abstract \u0026 Scope\nDefines eternal seallink-origin/1 certificates (person, agent, organization) with salted privacy commitments, BranchKeySpec authorities (disposer_pk, arbiter_pk, challenger_pk), status_seal/roster_seal/recovery_seal continuation spines, single-use name-binding/1, N-slot guardianship with 4-class linear quorums, initial (0x12) \u0026 two-stage (0x0d/0x0e) activation, roster transitions (0x0f), ward non-autonomy, emancipation (calendar T or capacity/1), dual-mode name_recovery (0x10), and 0x13 VOLUNTARY_REBIND (144\u003c=delay_blocks\u003c=35000, BIP-113 MTP).\n## 2. Maturity: chain-tested.\n\n---\n\n### `SPEC-005` — SPEC-05: N-Party Salted Contracts, Symmetric Assent, Verifiable Credentials, Notary Acts, 0x14 LOG_CHECKPOINT \u0026 seallink-release/1 (SL-CNTR-001..019)\n\n- **Type:** `spec` · **State:** `accepted` · **Support:** `supported` · **Depth:** `1` · **Revision:** `rev_izaynearpmo2i2e6rsyzfcheya`\n- **Grounded On Premises:** `AXIOM-001`\n- **Supports Downstream:** `PROF-003`\n\n## 1. Abstract \u0026 Scope\nDefines N-party salted contracts (ward_origin_id, machine_clause_indices), framework nesting, confirmed contract seal termination, symmetric assent/1, verifiable credentials (eternal/revocable, 0x0b role in cred/notary/grant/release), general \u0026 artifact notary acts, 0x14 LOG_CHECKPOINT transparency/denial logs (RFC 9162 checkpoints_root + canonical Fixed-Depth-256 SMT + 4-mode seallink-log-fraud/1 + FencedJournal log-head anti-rollback), and seallink-release/1.\n## 2. Maturity: chain-tested.\n\n---\n\n### `SPEC-006` — SPEC-06: Universal Grants, Invocation \u0026 Two-Phase Crash-Safe Receipt Settlement, Depth-2 Re-Delegation, Bearer Sessions \u0026 Fenced Journals (SL-GRNT-001..014)\n\n- **Type:** `spec` · **State:** `accepted` · **Support:** `supported` · **Depth:** `1` · **Revision:** `rev_anicnmbtwg2wiav4xy4bgckyem`\n- **Grounded On Premises:** `AXIOM-001`\n- **Supports Downstream:** `CONF-001`, `PROF-002`, `PROF-001`\n\n## 1. Abstract \u0026 Scope\nDefines seallink-grant/1 (executor vs stateless executor_ref, UTXO seal vs root window_only, acyclic single_use 0x11), invocation/1 \u0026 receipt/1, depth-2 re-delegation (R8.5 whole-parent budget sum \u0026 R8.6 disjoint coin ranges), two-phase atomic admit_and_reserve() + commit_result() crash-safe recovery, optional bearer-sessions module (seallink-session-open/1), and witness-verified FencedJournal anti-rollback.\n## 2. Maturity: chain-tested.\n\n---\n\n### `SPEC-007` — SPEC-07: Sovereign Provider Authority, Pinned mTLS, Exclusive Service Migration (migration/1), Federated Screening \u0026 PII Disclosure (SL-SERV-001..005)\n\n- **Type:** `spec` · **State:** `accepted` · **Support:** `supported` · **Depth:** `1` · **Revision:** `rev_djwqjhrtxdj5p4moqqpq4mtqiu`\n- **Grounded On Premises:** `AXIOM-001`\n\n## 1. Abstract \u0026 Scope\nDefines sovereign provider authority with pinned TLS mutual auth, optional service-migration module (seallink-migration/1 with stage vs activate 4-proof cut-over), optional federated-screening module (two-phase quota-bounded screening + L2 approve-pii-disclosure single-hop), and SLIP extension checklists.\n## 2. Maturity: vectors.\n\n---\n\n## 3. Domain \u0026 Composition Profiles\n\n### `PROF-001` — PROFILE-mail-v1: Sovereign Mail Hosting \u0026 Delegated Mailbox Access (mail/list, mail/read, mail/send)\n\n- **Type:** `profile` · **State:** `accepted` · **Support:** `supported` · **Depth:** `2` · **Revision:** `rev_l62rloeojcida6syt4dgqv5scy`\n- **Grounded On Premises:** `SPEC-006`, `SPEC-003`\n\nStandard domain profile for sovereign email hosting with 69B MIME mail/read receipts, executor_ref delegation, and mempool seal revocation (verified by trace-01).\n\n---\n\n### `PROF-002` — PROFILE-agent-v1: Bounded Autonomous Agent Sessions, Briefs, Tool Calls \u0026 Strict-Drop Guardian Message Intake\n\n- **Type:** `profile` · **State:** `accepted` · **Support:** `supported` · **Depth:** `2` · **Revision:** `rev_eo5hfhw5eigxmjow5efo5k5lia`\n- **Grounded On Premises:** `SPEC-004`, `SPEC-006`\n\nStandard domain profile for agent/brief, agent/tool, contract-bound agent/session, and agent/guardian-message strict_drop verification with guardian_approvals[] (verified by trace-04).\n\n---\n\n### `PROF-003` — PROFILE-artifact-v1: Decentralized Artifact Notarization Gatekeeper (fsverity-sha256, m-of-n, SMT veto) \u0026 Tier-2 SPV\n\n- **Type:** `profile` · **State:** `accepted` · **Support:** `supported` · **Depth:** `2` · **Revision:** `rev_3c45n45aktzykaadnzcp73fikq`\n- **Grounded On Premises:** `SPEC-005`, `SPEC-002`\n\nOptional conformance module artifact-notarization (SL-ARTF-001..006): seallink-ticket/1, m-of-n quorum, absent-notary target: SMT veto, release_floor, Linux FS_IOC_MEASURE_VERITY fsverity-sha256, and consensus-exact 7-check Tier-2 SPV SegWitNameUpdateProof with Namecoin nc28.0 CAuxPow \u0026 H-2017 retarget.\n\n---\n\n## 4. SSOT Machine-Readable Registries \u0026 Schemas\n\n### `REG-001` — SSOT Machine-Readable Registries (8 JSON registries) \u0026 Closed Draft 2020-12 Schemas (14 RE2-gated schemas)\n\n- **Type:** `registry` · **State:** `accepted` · **Support:** `supported` · **Depth:** `2` · **Revision:** `rev_gqburkf2gsawc6t6zyxlkmvpvu`\n- **Grounded On Premises:** `SPEC-001`, `SPEC-003`\n\n8 authoritative SSOT registries: object-types.json (37 types), refusal-codes.json (89 codes), actions.json (7 actions), artifact-schemes.json (6 hash schemes including works.relux.curator/content-v2), opreturn-actions.json (0x01..0x2f), key-roles.json (25 roles), service-types.json (8 types), constraints.json (7 predicates), plus 14 Draft 2020-12 JSON Schemas.\n\n---\n\n## 5. Executable Conformance Suites \u0026 Vector Matrices\n\n### `CONF-001` — Executable Conformance Suite: 89/89 Refusal Matrix, 991 Security Cases, 1179/1179 Mutation Audit \u0026 7 Live Namecoin nc28.0 Regtest Traces\n\n- **Type:** `conformance` · **State:** `accepted` · **Support:** `supported` · **Depth:** `2` · **Revision:** `rev_rj4wl6cg23tfhp77jacgh3uewu`\n- **Grounded On Premises:** `SPEC-001`, `SPEC-006`, `SPEC-002`\n\nComplete conformance harness: tools/seallink_verifier.py Reference Verifier Core, tools/speclint.py (5477 schema checks), tools/mutation_audit.py (477/477 refusal-return, 477/477 wrong-code, 225/225 boundary = 100.0% kill rate), tools/nc_rpc_adapter.py 9-method read-only cold observer, and 7 end-to-end live Namecoin Core nc28.0 regtest traces (49 live verdicts).\n\n---\n\n"
+}
