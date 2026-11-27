@@ -1,14 +1,14 @@
 {
   "schema": "axiloom-config-example/v1",
-  "generated_at": "2026-11-27T00:41:37Z",
+  "generated_at": "2026-11-27T17:16:12Z",
   "project_id": "proj_ynkqnj2zyzkh5xgblhrryxpoku",
-  "as_of_seq": 70,
+  "as_of_seq": 100,
   "stats": {
     "dimensions": 3,
     "schemas": 3,
     "rules": 15,
     "reactions": 1,
-    "hooks": 1
+    "hooks": 0
   },
   "config": {
     "dimensions": [
@@ -26,19 +26,6 @@
         "name": "taskboard",
         "schema_id": "curator-taskboard-v1",
         "schema_version": 2
-      }
-    ],
-    "hooks": [
-      {
-        "mode": "one_shot",
-        "plugin_id": "stream:cto-notify",
-        "predicate_dsl": "inSet(taskboard.state, [\"accepted\", \"done\"])",
-        "scope_id": "dim_hkffkdzonnpdx45jmv5p5y7wbq",
-        "scope_kind": "dimension",
-        "target": {
-          "action": "notify_cto"
-        },
-        "trigger_kind": "enters"
       }
     ],
     "project_guide": {

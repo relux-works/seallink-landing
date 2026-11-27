@@ -43,6 +43,144 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function formatInlineMd(text) {
+    const codeSlots = [];
+    let s = String(text ?? '').replace(/`([^`\n]+)`/g, (_, code) => {
+      const idx = codeSlots.length;
+      codeSlots.push(`<code class="md-code">${escapeHtml(code)}</code>`);
+      return `\x00CODE${idx}\x00`;
+    });
+    s = escapeHtml(s);
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|#[a-zA-Z0-9_-]+)\)/g, (_, label, url) => {
+      const ext = url.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return `<a class="md-link" href="${url}"${ext}>${label}</a>`;
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
+    s = s.replace(/\b(MUST NOT|SHALL NOT|SHOULD NOT|MUST|REQUIRED|SHALL|SHOULD|RECOMMENDED|MAY|OPTIONAL)\b/g,
+      '<span class="md-rfc">$1</span>');
+    s = s.replace(/\x00CODE(\d+)\x00/g, (_, idx) => codeSlots[Number(idx)] || '');
+    return s;
+  }
+
+  function renderMarkdown(md) {
+    if (!md) return '<p class="ins-meta">No specification content recorded.</p>';
+    const lines = String(md).replace(/\r\n/g, '\n').split('\n');
+    const out = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+
+      // Fenced code block
+      const fenceMatch = line.match(/^```([a-zA-Z0-9_-]*)\s*$/);
+      if (fenceMatch) {
+        const lang = fenceMatch[1] || '';
+        i++;
+        const codeLines = [];
+        while (i < lines.length && !/^```\s*$/.test(lines[i])) {
+          codeLines.push(lines[i]);
+          i++;
+        }
+        if (i < lines.length) i++;
+        const rawCode = codeLines.join('\n');
+        let renderedCode = escapeHtml(rawCode);
+        if (lang.toLowerCase() === 'json') {
+          try {
+            renderedCode = highlightJSON(JSON.parse(rawCode));
+          } catch (_) {}
+        }
+        const langBadge = lang ? `<div class="md-code-header mono">${escapeHtml(lang)}</div>` : '';
+        out.push(`<div class="md-code-block">${langBadge}<pre class="md-pre"><code>${renderedCode}</code></pre></div>`);
+        continue;
+      }
+
+      // Blank line
+      if (!line.trim()) {
+        i++;
+        continue;
+      }
+
+      // Horizontal rule
+      if (/^(?:---|\*\*\*|___)\s*$/.test(line.trim())) {
+        out.push('<hr class="md-hr" />');
+        i++;
+        continue;
+      }
+
+      // Heading
+      const hMatch = line.match(/^(#{1,6})\s+(.+)$/);
+      if (hMatch) {
+        const lvl = Math.min(6, hMatch[1].length);
+        out.push(`<h${lvl} class="md-h md-h${lvl}">${formatInlineMd(hMatch[2].trim())}</h${lvl}>`);
+        i++;
+        continue;
+      }
+
+      // Markdown table
+      if (line.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i + 1])) {
+        const parseRow = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+        const headers = parseRow(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].includes('|') && lines[i].trim() !== '') {
+          rows.push(parseRow(lines[i]));
+          i++;
+        }
+        const thead = `<thead><tr>${headers.map((h) => `<th>${formatInlineMd(h)}</th>`).join('')}</tr></thead>`;
+        const tbody = `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${formatInlineMd(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+        out.push(`<div class="md-table-wrap"><table class="md-table">${thead}${tbody}</table></div>`);
+        continue;
+      }
+
+      // Blockquote
+      if (/^\s*>\s?/.test(line)) {
+        const qLines = [];
+        while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+          qLines.push(lines[i].replace(/^\s*>\s?/, ''));
+          i++;
+        }
+        out.push(`<blockquote class="md-quote">${qLines.map(formatInlineMd).join('<br />')}</blockquote>`);
+        continue;
+      }
+
+      // Unordered or ordered list
+      if (/^\s*(?:[-*+]|\d+\.)\s+/.test(line)) {
+        const isOrdered = /^\s*\d+\.\s+/.test(line);
+        const tag = isOrdered ? 'ol' : 'ul';
+        const items = [];
+        while (i < lines.length && /^\s*(?:[-*+]|\d+\.)\s+/.test(lines[i])) {
+          const itemText = lines[i].replace(/^\s*(?:[-*+]|\d+\.)\s+/, '');
+          items.push(`<li>${formatInlineMd(itemText)}</li>`);
+          i++;
+        }
+        out.push(`<${tag} class="md-list">${items.join('')}</${tag}>`);
+        continue;
+      }
+
+      // Paragraph
+      const pLines = [];
+      while (
+        i < lines.length &&
+        lines[i].trim() !== '' &&
+        !/^```/.test(lines[i]) &&
+        !/^(#{1,6})\s+/.test(lines[i]) &&
+        !/^(?:---|\*\*\*|___)\s*$/.test(lines[i].trim()) &&
+        !/^\s*(?:[-*+]|\d+\.)\s+/.test(lines[i]) &&
+        !/^\s*>\s?/.test(lines[i])
+      ) {
+        pLines.push(lines[i].trim());
+        i++;
+      }
+      if (pLines.length) {
+        out.push(`<p class="md-p">${formatInlineMd(pLines.join(' '))}</p>`);
+      } else {
+        i++;
+      }
+    }
+    return out.join('\n');
+  }
+
   function computeLayout(nodes) {
     const byDepth = new Map();
     for (const n of nodes) {
@@ -285,7 +423,12 @@
       </div>
       <h3 class="ins-title">${escapeHtml(node.title)}</h3>
       <p class="ins-summary">${escapeHtml(node.summary || 'No summary body recorded.')}</p>
-      <div class="ins-meta">rev: ${escapeHtml(node.head_revision_id || '—')} · depth: ${node.depth}</div>
+      <div class="ins-meta">rev: ${escapeHtml(node.head_revision_id || '—')} · depth: ${node.depth} · ${(node.body || node.summary || '').length.toLocaleString()} chars</div>
+      ${node.body && node.body.length > 260 ? `
+      <details class="ins-full-spec">
+        <summary class="ins-full-spec-summary mono">Read Full Node Specification (${node.body.split('\n').length} lines) ▾</summary>
+        <div class="compiled-node-md ins-full-spec-body">${renderMarkdown(node.body)}</div>
+      </details>` : ''}
       <div class="ins-section">
         <div class="ins-label">Grounded On (${premises.length})</div>
         ${renderNodeList(premises, 'Root assertion (no upstream premises).')}
@@ -501,7 +644,7 @@
                 ${premHtml}
               </div>
               <h5 class="compiled-node-title">${escapeHtml(n.title)}</h5>
-              <pre class="compiled-node-body">${escapeHtml(n.body || n.summary || '')}</pre>
+              <div class="compiled-node-md">${renderMarkdown(n.body || n.summary || '')}</div>
             </article>`;
         }).join('')}
       </div>
