@@ -8,7 +8,7 @@ test:
 	go test -race -count=1 ./...
 
 preview:
-	python3 -m http.server -d site 8090
+	python3 -m http.server -d site 8092
 
 docker-up:
 	docker compose up -d --build

@@ -1,9 +1,9 @@
 services:
   landing:
     build: .
-    container_name: axiloom-landing
+    container_name: seallink-landing
     ports:
-      - "127.0.0.1:8090:80"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - "127.0.0.1:8092:80"
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
     restart: unless-stopped
